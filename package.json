@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "verify": "tsx scripts/verify.ts",
+    "postinstall": "node scripts/copy-wasm.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
