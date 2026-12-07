@@ -1,0 +1,381 @@
+import { motion } from 'framer-motion'
+import {
+  Check,
+  ChevronRight,
+  Lightbulb,
+  Lock,
+  Map,
+  Play,
+  RotateCcw,
+  Star,
+  Terminal,
+  Trophy,
+} from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { CodeEditor } from './components/CodeEditor'
+import { Confetti } from './components/Confetti'
+import { Feedback, type FeedbackState } from './components/Feedback'
+import { JoinScene } from './components/JoinScene'
+import { ResultTable } from './components/ResultTable'
+import { SchemaPanel } from './components/SchemaPanel'
+import { SpellBar } from './components/SpellBar'
+import { CHALLENGES, detectKeywords } from './lib/challenges'
+import { runQuery, type QueryResult } from './lib/db'
+import { compareResults } from './lib/validate'
+
+const STORAGE_KEY = 'queryquest:progress:v1'
+const XP_PER_LEVEL = 200
+
+interface Progress {
+  xp: number
+  completed: number[]
+}
+
+function loadProgress(): Progress {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as Progress
+      if (typeof parsed.xp === 'number' && Array.isArray(parsed.completed)) {
+        return parsed
+      }
+    }
+  } catch {
+    /* save corrompido: recomeça */
+  }
+  return { xp: 0, completed: [] }
+}
+
+export default function App() {
+  const [progress, setProgress] = useState<Progress>(loadProgress)
+  const [index, setIndex] = useState(0)
+  const challenge = CHALLENGES[index]
+
+  const [query, setQuery] = useState(challenge.starter)
+  const [result, setResult] = useState<QueryResult | null>(null)
+  const [runId, setRunId] = useState(0)
+  const [feedback, setFeedback] = useState<FeedbackState | null>(null)
+  const [shake, setShake] = useState(false)
+  const [burst, setBurst] = useState(0)
+  const [running, setRunning] = useState(false)
+  const [showHint, setShowHint] = useState(false)
+  const [xpGain, setXpGain] = useState<{ amount: number; id: number } | null>(null)
+
+  const level = Math.floor(progress.xp / XP_PER_LEVEL) + 1
+  const levelProgress = (progress.xp % XP_PER_LEVEL) / XP_PER_LEVEL
+
+  const keywords = useMemo(() => detectKeywords(query), [query])
+
+  const joinTables = useMemo(() => {
+    const matchFrom = query.match(/\bFROM\s+["'`]?(\w+)/i)
+    const matchJoin = query.match(/\bJOIN\s+["'`]?(\w+)/i)
+    if (!matchJoin) return null
+    return {
+      left: matchFrom?.[1] ?? 'tabela A',
+      right: matchJoin[1],
+    }
+  }, [query])
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
+  }, [progress])
+
+  function selectChallenge(nextIndex: number) {
+    setIndex(nextIndex)
+    setQuery(CHALLENGES[nextIndex].starter)
+    setResult(null)
+    setFeedback(null)
+    setShowHint(false)
+  }
+
+  function triggerShake() {
+    setShake(false)
+    window.setTimeout(() => setShake(true), 10)
+    window.setTimeout(() => setShake(false), 300)
+  }
+
+  async function execute() {
+    if (running) return
+    setRunning(true)
+    try {
+      const actual = await runQuery(query)
+      const expected = await runQuery(challenge.solution)
+      const verdict = compareResults(actual, expected, challenge.orderMatters)
+
+      setResult(actual)
+      setRunId((n) => n + 1)
+
+      if (verdict.ok) {
+        const firstTime = !progress.completed.includes(challenge.id)
+        if (firstTime) {
+          setProgress((p) => ({
+            xp: p.xp + challenge.xp,
+            completed: [...p.completed, challenge.id],
+          }))
+          setXpGain({ amount: challenge.xp, id: Date.now() })
+        }
+        setBurst((n) => n + 1)
+        setFeedback({
+          kind: 'success',
+          id: Date.now(),
+          text: firstTime
+            ? `Feitiço perfeito! +${challenge.xp} XP`
+            : 'Feitiço perfeito! Você já dominou este desafio.',
+        })
+      } else {
+        setFeedback({ kind: 'error', id: Date.now(), text: verdict.message })
+        triggerShake()
+      }
+    } catch (error) {
+      setResult(null)
+      setFeedback({
+        kind: 'error',
+        id: Date.now(),
+        text:
+          error instanceof Error
+            ? error.message
+            : 'Um demônio corrompeu sua query. Tente de novo.',
+      })
+      triggerShake()
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault()
+        void execute()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
+
+  return (
+    <div className="min-h-screen font-sans">
+      <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
+          <span className="font-display text-2xl leading-none text-neon">
+            QueryQuest
+          </span>
+          <span className="hidden font-display text-[10px] tracking-wider text-muted sm:inline">
+            ⚔ APRENDA SQL JOGANDO
+          </span>
+          <div className="ml-auto flex items-center gap-3">
+            <div className="relative">
+              <span className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1 font-display text-xs text-gold">
+                Nv. {level}
+              </span>
+              {xpGain && (
+                <span
+                  key={xpGain.id}
+                  className="qq-float-up absolute -top-7 right-0 whitespace-nowrap font-display text-xs text-neon"
+                >
+                  +{xpGain.amount} XP
+                </span>
+              )}
+            </div>
+            <div className="h-2 w-24 overflow-hidden rounded-full bg-panel-2 sm:w-40">
+              <div
+                className="qq-xp-fill h-full w-full rounded-full bg-gradient-to-r from-violet to-neon"
+                style={{ transform: `scaleX(${levelProgress})` }}
+              />
+            </div>
+            <span className="font-mono text-[11px] text-muted">
+              {progress.xp} XP
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto grid max-w-7xl gap-4 px-4 py-5 lg:grid-cols-[250px_minmax(0,1fr)]">
+        <aside className="lg:sticky lg:top-16 lg:self-start">
+          <div className="rounded-2xl border border-line bg-panel/60 p-3">
+            <div className="mb-2 flex items-center gap-2 px-1 font-display text-xs text-muted">
+              <Map className="size-3.5" aria-hidden /> MAPA DA JORNADA
+            </div>
+            <ol className="space-y-1">
+              {CHALLENGES.map((item, i) => {
+                const done = progress.completed.includes(item.id)
+                const unlocked =
+                  i === 0 || progress.completed.includes(CHALLENGES[i - 1].id)
+                const current = i === index
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => unlocked && selectChallenge(i)}
+                      disabled={!unlocked}
+                      className={`flex w-full items-center gap-2 rounded-lg border px-2 py-2 text-left text-xs transition-colors duration-150 ${
+                        current
+                          ? 'border-neon/50 bg-neon/5 text-ink'
+                          : unlocked
+                            ? 'border-transparent text-muted hover:border-line hover:bg-panel-2/60'
+                            : 'cursor-not-allowed border-transparent text-muted/40'
+                      }`}
+                    >
+                      <span
+                        className={`flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-[10px] ${
+                          done
+                            ? 'border-neon/50 bg-neon/10 text-neon'
+                            : current
+                              ? 'border-neon/50 text-neon'
+                              : 'border-line text-muted/60'
+                        }`}
+                      >
+                        {done ? (
+                          <Check className="size-3.5" aria-hidden />
+                        ) : unlocked ? (
+                          item.id
+                        ) : (
+                          <Lock className="size-3" aria-hidden />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {item.title}
+                      </span>
+                      {current && (
+                        <ChevronRight
+                          className="size-3.5 shrink-0 text-neon"
+                          aria-hidden
+                        />
+                      )}
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+          <div className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-panel/60 p-3 text-[11px] text-muted">
+            <Trophy className="size-4 text-gold" aria-hidden />
+            {progress.completed.length}/{CHALLENGES.length} desafios dominados
+          </div>
+        </aside>
+
+        <section className="relative min-w-0">
+          <Confetti burstId={burst} />
+
+          <article className="relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-md border border-violet/40 bg-violet/10 px-2 py-0.5 font-display text-[10px] text-violet">
+                DESAFIO {challenge.id}
+              </span>
+              <span
+                className="flex items-center gap-0.5 text-gold"
+                aria-label={`Dificuldade ${challenge.difficulty} de 3`}
+              >
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`size-3 ${
+                      i < challenge.difficulty ? 'fill-gold' : 'opacity-25'
+                    }`}
+                    aria-hidden
+                  />
+                ))}
+              </span>
+              {progress.completed.includes(challenge.id) && (
+                <span className="flex items-center gap-1 rounded-md border border-neon/40 bg-neon/10 px-2 py-0.5 font-display text-[10px] text-neon">
+                  <Check className="size-3" aria-hidden /> DOMINADO
+                </span>
+              )}
+            </div>
+            <h1 className="mt-2 font-display text-2xl text-ink sm:text-3xl">
+              {challenge.title}
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
+              {challenge.mission}
+            </p>
+          </article>
+
+          <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_290px]">
+            <div className="min-w-0 space-y-3">
+              <div className="rounded-2xl border border-line bg-panel/70 p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+                    <Terminal className="size-3.5" aria-hidden /> GRIMÓRIO SQL
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery(challenge.starter)
+                        setResult(null)
+                        setFeedback(null)
+                      }}
+                      className="flex size-8 items-center justify-center rounded-lg border border-line text-muted transition-colors duration-150 hover:text-ink"
+                      aria-label="Restaurar query inicial"
+                    >
+                      <RotateCcw className="size-3.5" aria-hidden />
+                    </button>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => void execute()}
+                      disabled={running}
+                      className="flex items-center gap-1.5 rounded-lg border border-neon/60 bg-neon/15 px-3 py-1.5 font-display text-xs text-neon transition-colors duration-150 hover:bg-neon/25 disabled:opacity-50"
+                    >
+                      <Play className="size-3.5" aria-hidden />
+                      {running ? 'CONJURANDO...' : 'CONJURAR'}
+                    </motion.button>
+                  </div>
+                </div>
+
+                <SpellBar active={keywords} />
+
+                <div className="mt-2">
+                  <CodeEditor value={query} onChange={setQuery} shake={shake} />
+                </div>
+
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowHint((value) => !value)}
+                    className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] text-gold/90 transition-colors duration-150 hover:bg-gold/10"
+                  >
+                    <Lightbulb className="size-3.5" aria-hidden />
+                    {showHint ? 'esconder dica' : 'pedir dica'}
+                  </button>
+                  <span className="font-mono text-[10px] text-muted/60">
+                    Ctrl+Enter para conjurar
+                  </span>
+                </div>
+
+                {showHint && (
+                  <p className="mt-2 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2 text-xs text-gold/90">
+                    {challenge.hint}
+                  </p>
+                )}
+              </div>
+
+              <Feedback feedback={feedback} />
+
+              {feedback?.kind === 'success' && index < CHALLENGES.length - 1 && (
+                <button
+                  type="button"
+                  onClick={() => selectChallenge(index + 1)}
+                  className="flex items-center gap-1.5 rounded-lg border border-violet/50 bg-violet/10 px-3 py-1.5 font-display text-xs text-violet transition-colors duration-150 hover:bg-violet/20"
+                >
+                  PRÓXIMO DESAFIO <ChevronRight className="size-3.5" aria-hidden />
+                </button>
+              )}
+
+              <ResultTable result={result} runId={runId} />
+            </div>
+
+            <div className="space-y-3">
+              <SchemaPanel query={query} />
+              <JoinScene
+                active={joinTables !== null}
+                leftTable={joinTables?.left ?? 'tabela A'}
+                rightTable={joinTables?.right ?? 'tabela B'}
+              />
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  )
+}
