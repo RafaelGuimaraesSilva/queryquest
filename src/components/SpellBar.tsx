@@ -6,7 +6,11 @@ interface Props {
 
 export function SpellBar({ active }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5" aria-label="Runas da query">
+    <div
+      className="flex flex-wrap items-center gap-1.5"
+      role="group"
+      aria-label="Runas da query"
+    >
       {KEYWORDS.map((kw) => {
         const isActive = active.has(kw)
         return (

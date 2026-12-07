@@ -15,7 +15,12 @@ export function Feedback({ feedback }: Props) {
   const reduce = useReducedMotion()
 
   return (
-    <div className="min-h-[44px]" aria-live="polite">
+    <div
+      className="min-h-[44px]"
+      role={feedback?.kind === 'error' ? 'alert' : 'status'}
+      aria-live={feedback?.kind === 'error' ? 'assertive' : 'polite'}
+      aria-atomic="true"
+    >
       <AnimatePresence mode="wait">
         {feedback && (
           <motion.div

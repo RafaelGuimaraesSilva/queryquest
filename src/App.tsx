@@ -183,6 +183,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen font-sans">
+      <a
+        href="#editor"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:border focus:border-neon/60 focus:bg-panel focus:px-3 focus:py-2 focus:font-display focus:text-xs focus:text-neon"
+      >
+        Pular para o editor de query
+      </a>
       <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
           <span className="font-display text-2xl leading-none text-neon">
@@ -209,6 +215,12 @@ export default function App() {
               <div
                 className="qq-xp-fill h-full w-full rounded-full bg-gradient-to-r from-violet to-neon"
                 style={{ transform: `scaleX(${levelProgress})` }}
+                role="progressbar"
+                aria-label={`Progresso de XP no nível ${level}`}
+                aria-valuemin={0}
+                aria-valuemax={XP_PER_LEVEL}
+                aria-valuenow={progress.xp % XP_PER_LEVEL}
+                aria-valuetext={`${progress.xp % XP_PER_LEVEL} de ${XP_PER_LEVEL} XP para o próximo nível`}
               />
             </div>
             <span className="font-mono text-[11px] text-muted">
@@ -224,7 +236,7 @@ export default function App() {
             <div className="mb-2 flex items-center gap-2 px-1 font-display text-xs text-muted">
               <Map className="size-3.5" aria-hidden /> MAPA DA JORNADA
             </div>
-            <ol className="space-y-1">
+            <ol className="space-y-1" aria-label="Desafios da jornada">
               {CHALLENGES.map((item, i) => {
                 const done = progress.completed.includes(item.id)
                 const unlocked =
@@ -236,6 +248,10 @@ export default function App() {
                       type="button"
                       onClick={() => unlocked && selectChallenge(i)}
                       disabled={!unlocked}
+                      aria-current={current ? 'step' : undefined}
+                      aria-label={`Desafio ${item.id}: ${item.title}${
+                        done ? ', dominado' : !unlocked ? ', bloqueado' : ''
+                      }${current ? ', desafio atual' : ''}`}
                       className={`flex w-full items-center gap-2 rounded-lg border px-2 py-2 text-left text-xs transition-colors duration-150 ${
                         current
                           ? 'border-neon/50 bg-neon/5 text-ink'
@@ -292,6 +308,7 @@ export default function App() {
               </span>
               <span
                 className="flex items-center gap-0.5 text-gold"
+                role="img"
                 aria-label={`Dificuldade ${challenge.difficulty} de 3`}
               >
                 {Array.from({ length: 3 }).map((_, i) => (
@@ -343,6 +360,8 @@ export default function App() {
                       whileTap={{ scale: 0.97 }}
                       onClick={() => void execute()}
                       disabled={running}
+                      aria-busy={running}
+                      aria-label="Conjurar query (Ctrl+Enter)"
                       className="flex items-center gap-1.5 rounded-lg border border-neon/60 bg-neon/15 px-3 py-1.5 font-display text-xs text-neon transition-colors duration-150 hover:bg-neon/25 disabled:opacity-50"
                     >
                       <Play className="size-3.5" aria-hidden />
@@ -353,7 +372,7 @@ export default function App() {
 
                 <SpellBar active={keywords} />
 
-                <div className="mt-2">
+                <div id="editor" tabIndex={-1} className="mt-2 rounded-xl">
                   <CodeEditor value={query} onChange={handleQueryChange} shake={shake} />
                 </div>
 
@@ -361,18 +380,23 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setShowHint((value) => !value)}
+                    aria-expanded={showHint}
+                    aria-controls="challenge-hint"
                     className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] text-gold/90 transition-colors duration-150 hover:bg-gold/10"
                   >
                     <Lightbulb className="size-3.5" aria-hidden />
                     {showHint ? 'esconder dica' : 'pedir dica'}
                   </button>
-                  <span className="font-mono text-[10px] text-muted/60">
-                    Ctrl+Enter para conjurar
+                  <span id="editor-hint" className="font-mono text-[10px] text-muted/60">
+                    Ctrl+Enter para conjurar · Esc sai do editor
                   </span>
                 </div>
 
                 {showHint && (
-                  <p className="mt-2 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2 text-xs text-gold/90">
+                  <p
+                    id="challenge-hint"
+                    className="mt-2 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2 text-xs text-gold/90"
+                  >
                     {challenge.hint}
                   </p>
                 )}

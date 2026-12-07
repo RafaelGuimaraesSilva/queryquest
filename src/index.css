@@ -52,6 +52,23 @@ body {
   background: rgba(167, 139, 250, 0.35);
 }
 
+/* foco visível consistente para teclado */
+:where(a, button, [role='button'], input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-neon);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* o wrapper do editor mostra o foco do CodeMirror */
+.qq-editor:focus-within {
+  outline: 2px solid var(--color-neon);
+  outline-offset: 2px;
+  border-color: var(--color-neon);
+}
+.qq-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

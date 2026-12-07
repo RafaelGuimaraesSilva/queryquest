@@ -1,6 +1,7 @@
 import { sql } from '@codemirror/lang-sql'
 import { oneDark } from '@codemirror/theme-one-dark'
-import CodeMirror from '@uiw/react-codemirror'
+import CodeMirror, { EditorView, keymap } from '@uiw/react-codemirror'
+import { useMemo } from 'react'
 
 interface Props {
   value: string
@@ -9,6 +10,29 @@ interface Props {
 }
 
 export function CodeEditor({ value, onChange, shake }: Props) {
+  const extensions = useMemo(
+    () => [
+      sql(),
+      EditorView.contentAttributes.of({
+        'aria-label': 'Editor de query SQL',
+        'aria-multiline': 'true',
+        'aria-describedby': 'editor-hint',
+        spellcheck: 'false',
+        autocapitalize: 'off',
+      }),
+      keymap.of([
+        {
+          key: 'Escape',
+          run: (view) => {
+            view.contentDOM.blur()
+            return true
+          },
+        },
+      ]),
+    ],
+    [],
+  )
+
   return (
     <div
       className={`qq-editor overflow-hidden rounded-xl border border-line bg-[#0e0c1f] ${
@@ -19,8 +43,9 @@ export function CodeEditor({ value, onChange, shake }: Props) {
         value={value}
         height="170px"
         theme={oneDark}
-        extensions={[sql()]}
+        extensions={extensions}
         onChange={onChange}
+        indentWithTab={false}
         basicSetup={{
           lineNumbers: true,
           foldGutter: false,
