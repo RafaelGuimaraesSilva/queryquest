@@ -199,6 +199,15 @@ body {
   transition: transform 0.45s var(--ease-out);
 }
 
+/* ponto pulsante do cronômetro em andamento */
+@keyframes qq-timer-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(124, 252, 154, 0.5); }
+  50% { opacity: 0.45; box-shadow: 0 0 0 3px rgba(124, 252, 154, 0); }
+}
+.qq-timer-dot {
+  animation: qq-timer-dot 1.1s ease-in-out infinite;
+}
+
 /* typewriter do feedback */
 @keyframes qq-blink {
   50% { opacity: 0; }
@@ -255,6 +264,7 @@ body {
   .qq-join-flash,
   .qq-join-ring,
   .qq-rune-active,
+  .qq-timer-dot,
   .qq-mascot-bob,
   .qq-mascot-eyes,
   .qq-mascot-cast,

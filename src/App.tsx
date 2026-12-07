@@ -19,18 +19,23 @@ import { JoinScene } from './components/JoinScene'
 import { MascotPanel, type MascotMood, type MascotReaction, type ReactionType } from './components/Mascot'
 import { ResultTable } from './components/ResultTable'
 import { SchemaPanel } from './components/SchemaPanel'
+import { SpeedrunTimer } from './components/SpeedrunTimer'
 import { SpellBar } from './components/SpellBar'
 import { CHALLENGES, detectKeywords } from './lib/challenges'
 import { runQuery, type QueryResult } from './lib/db'
+import { formatTime } from './lib/speedrun'
 import { compareResults } from './lib/validate'
 
 const STORAGE_KEY = 'queryquest:progress:v1'
+const SPEEDRUN_KEY = 'queryquest:speedrun:v1'
 const XP_PER_LEVEL = 200
 
 interface Progress {
   xp: number
   completed: number[]
 }
+
+type Records = Record<number, number>
 
 function loadProgress(): Progress {
   try {
@@ -47,10 +52,39 @@ function loadProgress(): Progress {
   return { xp: 0, completed: [] }
 }
 
+function loadRecords(): Records {
+  try {
+    const raw = localStorage.getItem(SPEEDRUN_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown
+      if (parsed && typeof parsed === 'object') {
+        const records: Records = {}
+        for (const [key, value] of Object.entries(parsed)) {
+          const id = Number(key)
+          if (Number.isFinite(id) && typeof value === 'number' && Number.isFinite(value)) {
+            records[id] = value
+          }
+        }
+        return records
+      }
+    }
+  } catch {
+    /* recordes corrompidos: recomeça */
+  }
+  return {}
+}
+
 export default function App() {
   const [progress, setProgress] = useState<Progress>(loadProgress)
+  const [records, setRecords] = useState<Records>(loadRecords)
   const [index, setIndex] = useState(0)
   const challenge = CHALLENGES[index]
+
+  const [elapsed, setElapsed] = useState(0)
+  const [timing, setTiming] = useState(false)
+  const [recordPulse, setRecordPulse] = useState<number | null>(null)
+  const timerStart = useRef<number | null>(null)
+  const timingRef = useRef(false)
 
   const [query, setQuery] = useState(challenge.starter)
   const [result, setResult] = useState<QueryResult | null>(null)
@@ -108,12 +142,31 @@ export default function App() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
   }, [progress])
 
+  useEffect(() => {
+    localStorage.setItem(SPEEDRUN_KEY, JSON.stringify(records))
+  }, [records])
+
+  useEffect(() => {
+    if (!timing) return
+    const id = window.setInterval(() => {
+      if (timerStart.current !== null) {
+        setElapsed(performance.now() - timerStart.current)
+      }
+    }, 50)
+    return () => window.clearInterval(id)
+  }, [timing])
+
   function selectChallenge(nextIndex: number) {
     setIndex(nextIndex)
     setQuery(CHALLENGES[nextIndex].starter)
     setResult(null)
     setFeedback(null)
     setShowHint(false)
+    timerStart.current = null
+    timingRef.current = false
+    setTiming(false)
+    setElapsed(0)
+    setRecordPulse(null)
   }
 
   function triggerShake() {
@@ -125,6 +178,15 @@ export default function App() {
   async function execute() {
     if (running) return
     setRunning(true)
+
+    // O cronômetro começa na primeira execução do desafio atual.
+    if (timerStart.current === null) {
+      timerStart.current = performance.now()
+      timingRef.current = true
+      setElapsed(0)
+      setTiming(true)
+    }
+
     try {
       const actual = await runQuery(query)
       const expected = await runQuery(challenge.solution)
@@ -135,6 +197,25 @@ export default function App() {
 
       if (verdict.ok) {
         const firstTime = !progress.completed.includes(challenge.id)
+
+        // O cronômetro para no acerto e o recorde é salvo se for o melhor.
+        let timeText = ''
+        if (timingRef.current && timerStart.current !== null) {
+          const finalMs = performance.now() - timerStart.current
+          timingRef.current = false
+          setTiming(false)
+          setElapsed(finalMs)
+
+          const previous = records[challenge.id]
+          if (previous === undefined || finalMs < previous) {
+            setRecords((current) => ({ ...current, [challenge.id]: finalMs }))
+            setRecordPulse(Date.now())
+            timeText = ` Novo recorde: ${formatTime(finalMs)}!`
+          } else {
+            timeText = ` Tempo: ${formatTime(finalMs)}.`
+          }
+        }
+
         if (firstTime) {
           setProgress((p) => ({
             xp: p.xp + challenge.xp,
@@ -146,9 +227,10 @@ export default function App() {
         setFeedback({
           kind: 'success',
           id: Date.now(),
-          text: firstTime
-            ? `Feitiço perfeito! +${challenge.xp} XP`
-            : 'Feitiço perfeito! Você já dominou este desafio.',
+          text:
+            (firstTime
+              ? `Feitiço perfeito! +${challenge.xp} XP`
+              : 'Feitiço perfeito! Você já dominou este desafio.') + timeText,
         })
       } else {
         setFeedback({ kind: 'error', id: Date.now(), text: verdict.message })
@@ -326,6 +408,12 @@ export default function App() {
                   <Check className="size-3" aria-hidden /> DOMINADO
                 </span>
               )}
+              <SpeedrunTimer
+                elapsedMs={elapsed}
+                running={timing}
+                recordMs={records[challenge.id] ?? null}
+                recordId={recordPulse}
+              />
             </div>
             <h1 className="mt-2 font-display text-2xl text-ink sm:text-3xl">
               {challenge.title}
