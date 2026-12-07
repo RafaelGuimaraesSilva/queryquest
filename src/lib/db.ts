@@ -2,6 +2,14 @@ import initSqlJs, { type Database } from 'sql.js'
 
 let dbPromise: Promise<Database> | null = null
 
+/** No navegador o Vite resolve o wasm para uma URL respeitando o base do deploy;
+ *  no Node (scripts/verify.ts e testes) devolvemos undefined para usar o caminho do pacote. */
+async function resolveWasmUrl(): Promise<string | undefined> {
+  if (typeof window === 'undefined') return undefined
+  const { default: url } = await import('sql.js/dist/sql-wasm-browser.wasm?url')
+  return url
+}
+
 const SCHEMA = `
 CREATE TABLE adventurers (
   id INTEGER PRIMARY KEY,
@@ -64,15 +72,18 @@ export interface QueryResult {
 
 export function getDb(): Promise<Database> {
   if (!dbPromise) {
-    dbPromise = initSqlJs({
-      locateFile: (file) =>
-        typeof window === 'undefined' ? `node_modules/sql.js/dist/${file}` : `/${file}`,
-    }).then((SQL) => {
-      const db = new SQL.Database()
-      db.run(SCHEMA)
-      db.run(SEED)
-      return db
-    })
+    dbPromise = resolveWasmUrl()
+      .then((wasmUrl) =>
+        initSqlJs({
+          locateFile: (file) => wasmUrl ?? `node_modules/sql.js/dist/${file}`,
+        }),
+      )
+      .then((SQL) => {
+        const db = new SQL.Database()
+        db.run(SCHEMA)
+        db.run(SEED)
+        return db
+      })
   }
   return dbPromise
 }
