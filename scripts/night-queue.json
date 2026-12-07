@@ -1,0 +1,12 @@
+[
+  "Pesquise na web boas práticas de jogos para aprender SQL e ideias de features. Implemente a melhor ideia de baixo risco: adicione 3 novos desafios em src/lib/challenges.ts usando HAVING, subquery e window function (o SQLite suporta window functions), mantendo o schema atual e a progressão. Valide com npm run verify e atualize o README com os novos desafios.",
+  "Adicione testes unitários com Vitest para src/lib/validate.ts e src/lib/db.ts (comparação de resultados, ordem de linhas, colunas diferentes, queries inválidas). Configure o script npm test, crie os arquivos de teste e rode a suíte até tudo passar.",
+  "Melhore a acessibilidade: foco visível consistente, aria-labels corretos, navegação por teclado no mapa de desafios e no editor, e mensagens de feedback anunciadas. Valide com npm run build e npm run lint.",
+  "Adicione CI com GitHub Actions em .github/workflows/ci.yml rodando npm ci, npm run lint, npm run build, npm run verify e npm test em push e pull_request.",
+  "Prepare o deploy no GitHub Pages: (a) configure o base do Vite para '/queryquest/' em produção; (b) corrija o caminho absoluto do wasm do sql.js (hoje '/sql-wasm-browser.wasm') para funcionar em subpath usando import ?url do Vite com fallback para Node (scripts/verify.ts precisa continuar funcionando); (c) crie .github/workflows/deploy.yml publicando o dist no GitHub Pages. Não dê push.",
+  "Segurança: rode npm audit, atualize dependências vulneráveis, remova o arquivo não usado public/icons.svg, e crie um SECURITY.md documentando os achados e o modelo de ameaça (jogo 100% client-side, SQL roda local via sql.js).",
+  "Feature: modo speedrun. Adicione um cronômetro por desafio (começa na primeira execução e para no acerto) e salve o recorde por desafio no localStorage. Mostre o tempo e o recorde no card do desafio com uma animação sutil.",
+  "Feature: som opcional com Web Audio API (conjurar, acerto, erro) com botão de mute persistido no localStorage. Sem arquivos de áudio externos, sintetize os sons. Respeite prefers-reduced-motion para as animações.",
+  "Refatoração: extraia a lógica de progresso (XP, nível, localStorage, desafios concluídos) do App.tsx para um hook useProgress com testes em Vitest. Mantenha o comportamento idêntico e rode lint/build/verify/test.",
+  "Melhore o mascote Mago Query: adicione reações para HAVING, DISTINCT, AS e subqueries, e refine as expressões (piscada, olhos acompanhando). Garanta que prefers-reduced-motion desliga as animações de movimento e rode lint/build."
+]
