@@ -11,11 +11,12 @@ import {
   Terminal,
   Trophy,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CodeEditor } from './components/CodeEditor'
 import { Confetti } from './components/Confetti'
 import { Feedback, type FeedbackState } from './components/Feedback'
 import { JoinScene } from './components/JoinScene'
+import { MascotPanel, type MascotMood, type MascotReaction, type ReactionType } from './components/Mascot'
 import { ResultTable } from './components/ResultTable'
 import { SchemaPanel } from './components/SchemaPanel'
 import { SpellBar } from './components/SpellBar'
@@ -60,6 +61,8 @@ export default function App() {
   const [running, setRunning] = useState(false)
   const [showHint, setShowHint] = useState(false)
   const [xpGain, setXpGain] = useState<{ amount: number; id: number } | null>(null)
+  const [reaction, setReaction] = useState<MascotReaction | null>(null)
+  const previousKeywords = useRef<Set<string>>(new Set())
 
   const level = Math.floor(progress.xp / XP_PER_LEVEL) + 1
   const levelProgress = (progress.xp % XP_PER_LEVEL) / XP_PER_LEVEL
@@ -75,6 +78,31 @@ export default function App() {
       right: matchJoin[1],
     }
   }, [query])
+
+  useEffect(() => {
+    const fresh = [...keywords].filter((kw) => !previousKeywords.current.has(kw))
+    previousKeywords.current = keywords
+    if (fresh.length > 0) {
+      setReaction({
+        type: fresh[fresh.length - 1] as ReactionType,
+        id: Date.now(),
+      })
+    }
+  }, [keywords])
+
+  const mood: MascotMood =
+    feedback?.kind === 'error'
+      ? 'error'
+      : feedback?.kind === 'success'
+        ? 'success'
+        : query.trim()
+          ? 'typing'
+          : 'idle'
+
+  function handleQueryChange(value: string) {
+    setQuery(value)
+    if (feedback) setFeedback(null)
+  }
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
@@ -326,7 +354,7 @@ export default function App() {
                 <SpellBar active={keywords} />
 
                 <div className="mt-2">
-                  <CodeEditor value={query} onChange={setQuery} shake={shake} />
+                  <CodeEditor value={query} onChange={handleQueryChange} shake={shake} />
                 </div>
 
                 <div className="mt-2 flex items-center justify-between gap-2">
@@ -366,6 +394,7 @@ export default function App() {
             </div>
 
             <div className="space-y-3">
+              <MascotPanel mood={mood} reaction={reaction} />
               <SchemaPanel query={query} />
               <JoinScene
                 active={joinTables !== null}
