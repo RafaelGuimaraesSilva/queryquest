@@ -1,7 +1,7 @@
 param(
   [string]$Project = "C:\Users\Rafael\queryquest",
   [string]$Queue = "",
-  [datetime]$Deadline = (Get-Date).Date.AddDays(1).AddHours(7),
+  [datetime]$Deadline = (Get-Date).AddHours(7),
   [int]$MaxTasks = 0,
   [switch]$DryRun
 )
