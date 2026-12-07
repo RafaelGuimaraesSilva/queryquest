@@ -85,6 +85,48 @@ export const CHALLENGES: Challenge[] = [
     hint: 'Junte adventurers com quests, agrupe por aventureiro e use SUM(quests.reward).',
     orderMatters: true,
   },
+  {
+    id: 7,
+    title: 'O Contrato de Elite',
+    mission:
+      'A guilda só entrega contratos lendários a quem já provou seu valor. Mostre o nome de cada aventureiro e a soma das recompensas que ele conquistou, mas apenas para quem acumulou mais de 300 moedas. Do maior total para o menor.',
+    xp: 130,
+    difficulty: 3,
+    starter:
+      'SELECT adventurers.name, SUM(quests.reward) AS total\nFROM adventurers\nJOIN quests ON \nGROUP BY \nHAVING \nORDER BY ;',
+    solution:
+      'SELECT adventurers.name, SUM(quests.reward) AS total FROM adventurers JOIN quests ON quests.adventurer_id = adventurers.id GROUP BY adventurers.id HAVING SUM(quests.reward) > 300 ORDER BY total DESC;',
+    hint: 'WHERE filtra linhas; HAVING filtra grupos. Use HAVING SUM(quests.reward) > 300 depois do GROUP BY.',
+    orderMatters: true,
+  },
+  {
+    id: 8,
+    title: 'Acima da Média',
+    mission:
+      'O cronista quer destacar as missões mais generosas. Mostre o título e a recompensa das missões que pagam acima da recompensa média de todas as missões, da maior para a menor.',
+    xp: 140,
+    difficulty: 3,
+    starter:
+      'SELECT title, reward\nFROM quests\nWHERE reward > (\n  SELECT \n)\nORDER BY ;',
+    solution:
+      'SELECT title, reward FROM quests WHERE reward > (SELECT AVG(reward) FROM quests) ORDER BY reward DESC;',
+    hint: 'Uma subquery entre parênteses calcula a média: (SELECT AVG(reward) FROM quests).',
+    orderMatters: true,
+  },
+  {
+    id: 9,
+    title: 'O Ranking da Guilda',
+    mission:
+      'O torneio anual chegou ao fim. Mostre o nome e o ouro de cada aventureiro junto com sua posição no ranking por ouro (1 = mais rico), usando uma window function. Ordene do mais rico para o mais pobre.',
+    xp: 160,
+    difficulty: 3,
+    starter:
+      'SELECT name, gold,\n  RANK() OVER (\n    \n  ) AS posicao\nFROM adventurers\nORDER BY ;',
+    solution:
+      'SELECT name, gold, RANK() OVER (ORDER BY gold DESC) AS posicao FROM adventurers ORDER BY gold DESC;',
+    hint: 'RANK() OVER (ORDER BY gold DESC) numera as linhas sem agrupar: adicione como coluna no SELECT.',
+    orderMatters: true,
+  },
 ]
 
 export const KEYWORDS = ['SELECT', 'FROM', 'WHERE', 'JOIN', 'GROUP BY', 'ORDER BY', 'LIMIT']

@@ -7,7 +7,7 @@
 ## ✨ O que é
 
 - **SQL real, não quiz**: cada desafio roda sua query contra um banco SQLite (via `sql.js`/WASM) com um reino de RPG (aventureiros, missões e itens).
-- **Gamificação**: XP, níveis, progressão em 6 desafios (SELECT → WHERE → ORDER BY → GROUP BY → JOIN → boss final), dificuldade em estrelas e progresso salvo no navegador.
+- **Gamificação**: XP, níveis, progressão em 9 desafios (SELECT → WHERE → ORDER BY → GROUP BY → JOIN → HAVING → subquery → window function), dificuldade em estrelas e progresso salvo no navegador.
 - **Editor com runas**: syntax highlight (CodeMirror) e runas de keywords que acendem conforme você digita.
 - **JOIN visual**: ao escrever um `JOIN`, as duas tabelas se unem na tela.
 - **Feedback animado**: erro faz o editor tremer, acerto solta confetti e XP flutuando.
@@ -23,6 +23,9 @@
 | 4 | O Mapa das Missões | `GROUP BY` + agregados |
 | 5 | Quem Fez o Quê | `JOIN` |
 | 6 | O Tesouro da Guilda | `JOIN` + `GROUP BY` + `ORDER BY` |
+| 7 | O Contrato de Elite | `HAVING` |
+| 8 | Acima da Média | subquery escalar |
+| 9 | O Ranking da Guilda | window function (`RANK() OVER`) |
 
 ## 🚀 Rodando
 
