@@ -225,8 +225,11 @@ body {
   to { transform: translateY(-4px); }
 }
 @keyframes qq-blink {
-  0%, 93%, 100% { transform: scaleY(1); }
-  96% { transform: scaleY(0.08); }
+  0%, 90%, 100% { transform: scaleY(1); }
+  92% { transform: scaleY(0.12); }
+  94% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+  98% { transform: scaleY(1); }
 }
 @keyframes qq-cast {
   0% { transform: rotate(0deg); }
@@ -247,6 +250,10 @@ body {
 }
 .qq-mascot-bob { animation: qq-bob 2.8s ease-in-out infinite alternate; }
 .qq-mascot-eyes { animation: qq-blink 4.2s ease-in-out infinite; transform-origin: 70px 76px; }
+.qq-mascot-pupils {
+  transform: translate(var(--qq-look-x, 0px), var(--qq-look-y, 0px));
+  transition: transform 0.12s var(--ease-out);
+}
 .qq-mascot-cast { animation: qq-cast 0.5s var(--ease-out); transform-origin: 96px 100px; }
 .qq-mascot-jump { animation: qq-jump 0.55s var(--ease-out); }
 .qq-mascot-hat { transition: transform 0.2s var(--ease-out); transform-origin: 70px 58px; }
@@ -273,6 +280,15 @@ body {
     animation: none !important;
   }
   .qq-xp-fill {
+    transition: none;
+  }
+  .qq-mascot-pupils {
+    transform: none !important;
+    transition: none;
+  }
+  .qq-mascot-hat,
+  .qq-mascot--error .qq-mascot-hat {
+    transform: none;
     transition: none;
   }
 }

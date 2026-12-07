@@ -140,3 +140,16 @@ export function detectKeywords(query: string): Set<string> {
   }
   return found
 }
+
+export const REACTION_KEYWORDS = [...KEYWORDS, 'HAVING', 'DISTINCT', 'AS']
+
+export function detectReactions(query: string): Set<string> {
+  const upper = query.toUpperCase()
+  const found = new Set<string>()
+  for (const kw of REACTION_KEYWORDS) {
+    const pattern = new RegExp(`\\b${kw.replace(' ', '\\s+')}\\b`)
+    if (pattern.test(upper)) found.add(kw)
+  }
+  if (/\(\s*SELECT\b/.test(upper)) found.add('SUBQUERY')
+  return found
+}

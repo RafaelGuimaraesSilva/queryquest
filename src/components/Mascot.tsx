@@ -1,13 +1,19 @@
+import { useReducedMotion } from 'framer-motion'
 import {
   ArrowUpDown,
   DoorOpen,
   Layers,
+  ListFilter,
   Merge,
+  Parentheses,
   Scissors,
   Search,
   Sparkles,
+  Tag,
+  Tags,
   type LucideIcon,
 } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 
 export type MascotMood = 'idle' | 'typing' | 'error' | 'success'
 
@@ -19,6 +25,10 @@ export type ReactionType =
   | 'GROUP BY'
   | 'ORDER BY'
   | 'LIMIT'
+  | 'HAVING'
+  | 'DISTINCT'
+  | 'AS'
+  | 'SUBQUERY'
 
 export interface MascotReaction {
   type: ReactionType
@@ -33,6 +43,10 @@ const REACTIONS: Record<ReactionType, { icon: LucideIcon; label: string }> = {
   'GROUP BY': { icon: Layers, label: 'GROUP BY · agrupar' },
   'ORDER BY': { icon: ArrowUpDown, label: 'ORDER BY · ordenar' },
   LIMIT: { icon: Scissors, label: 'LIMIT · cortar' },
+  HAVING: { icon: ListFilter, label: 'HAVING · filtrar grupos' },
+  DISTINCT: { icon: Tags, label: 'DISTINCT · unicizar' },
+  AS: { icon: Tag, label: 'AS · batizar' },
+  SUBQUERY: { icon: Parentheses, label: 'SUBQUERY · conjurar dentro' },
 }
 
 const MOOD_TEXT: Record<MascotMood, string> = {
@@ -60,6 +74,53 @@ interface Props {
 export function MascotPanel({ mood, reaction }: Props) {
   const reactionInfo = reaction ? REACTIONS[reaction.type] : null
   const ReactionIcon = reactionInfo?.icon
+  const reduceMotion = useReducedMotion()
+  const svgRef = useRef<SVGSVGElement>(null)
+
+  useEffect(() => {
+    if (reduceMotion) return
+    const svg = svgRef.current
+    if (!svg) return
+    const el = svg
+
+    let frame = 0
+    let lastEvent: PointerEvent | null = null
+
+    function applyLook() {
+      frame = 0
+      if (!lastEvent) return
+      const rect = el.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) return
+      const dx = lastEvent.clientX - (rect.left + rect.width / 2)
+      const dy = lastEvent.clientY - (rect.top + rect.height * 0.5)
+      const distance = Math.hypot(dx, dy) || 1
+      const reach = Math.min(distance / 140, 1)
+      const x = (dx / distance) * 1.7 * reach
+      const y = (dy / distance) * 1.5 * reach
+      el.style.setProperty('--qq-look-x', `${x.toFixed(2)}px`)
+      el.style.setProperty('--qq-look-y', `${y.toFixed(2)}px`)
+    }
+
+    function onMove(event: PointerEvent) {
+      lastEvent = event
+      if (!frame) frame = requestAnimationFrame(applyLook)
+    }
+
+    function resetLook() {
+      lastEvent = null
+      el.style.setProperty('--qq-look-x', '0px')
+      el.style.setProperty('--qq-look-y', '0px')
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('blur', resetLook)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('blur', resetLook)
+      if (frame) cancelAnimationFrame(frame)
+      resetLook()
+    }
+  }, [reduceMotion])
 
   return (
     <div className="rounded-xl border border-line bg-panel/70 p-3">
@@ -79,6 +140,7 @@ export function MascotPanel({ mood, reaction }: Props) {
         )}
 
         <svg
+          ref={svgRef}
           viewBox="0 0 140 150"
           className={`h-32 w-auto ${
             mood === 'error' ? 'qq-mascot--error animate-shake' : ''
@@ -137,10 +199,14 @@ export function MascotPanel({ mood, reaction }: Props) {
                 </g>
               ) : (
                 <g className="qq-mascot-eyes">
-                  <ellipse cx="62" cy="76" rx="3.6" ry="4.2" fill="#241c4a" />
-                  <ellipse cx="78" cy="76" rx="3.6" ry="4.2" fill="#241c4a" />
-                  <circle cx="63.2" cy="74.6" r="1.1" fill="#fff" />
-                  <circle cx="79.2" cy="74.6" r="1.1" fill="#fff" />
+                  <ellipse cx="62" cy="76" rx="5" ry="5.5" fill="#fff7f1" />
+                  <ellipse cx="78" cy="76" rx="5" ry="5.5" fill="#fff7f1" />
+                  <g className="qq-mascot-pupils">
+                    <circle cx="62" cy="76.4" r="2.5" fill="#241c4a" />
+                    <circle cx="78" cy="76.4" r="2.5" fill="#241c4a" />
+                    <circle cx="62.9" cy="75.3" r="0.9" fill="#fff" />
+                    <circle cx="78.9" cy="75.3" r="0.9" fill="#fff" />
+                  </g>
                 </g>
               )}
 

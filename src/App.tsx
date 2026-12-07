@@ -22,7 +22,7 @@ import { SchemaPanel } from './components/SchemaPanel'
 import { SoundToggle } from './components/SoundToggle'
 import { SpeedrunTimer } from './components/SpeedrunTimer'
 import { SpellBar } from './components/SpellBar'
-import { CHALLENGES, detectKeywords } from './lib/challenges'
+import { CHALLENGES, detectKeywords, detectReactions } from './lib/challenges'
 import { runQuery, type QueryResult } from './lib/db'
 import { XP_PER_LEVEL } from './lib/progress'
 import { isMuted, playSound, setMuted as setSoundMuted } from './lib/sound'
@@ -79,9 +79,10 @@ export default function App() {
   const [showHint, setShowHint] = useState(false)
   const [xpGain, setXpGain] = useState<{ amount: number; id: number } | null>(null)
   const [reaction, setReaction] = useState<MascotReaction | null>(null)
-  const previousKeywords = useRef<Set<string>>(new Set())
+  const previousReactions = useRef<Set<string>>(new Set())
 
   const keywords = useMemo(() => detectKeywords(query), [query])
+  const reactions = useMemo(() => detectReactions(query), [query])
 
   const joinTables = useMemo(() => {
     const matchFrom = query.match(/\bFROM\s+["'`]?(\w+)/i)
@@ -94,15 +95,15 @@ export default function App() {
   }, [query])
 
   useEffect(() => {
-    const fresh = [...keywords].filter((kw) => !previousKeywords.current.has(kw))
-    previousKeywords.current = keywords
+    const fresh = [...reactions].filter((kw) => !previousReactions.current.has(kw))
+    previousReactions.current = reactions
     if (fresh.length > 0) {
       setReaction({
         type: fresh[fresh.length - 1] as ReactionType,
         id: Date.now(),
       })
     }
-  }, [keywords])
+  }, [reactions])
 
   const mood: MascotMood =
     feedback?.kind === 'error'
