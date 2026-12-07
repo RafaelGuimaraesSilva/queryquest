@@ -19,10 +19,12 @@ import { JoinScene } from './components/JoinScene'
 import { MascotPanel, type MascotMood, type MascotReaction, type ReactionType } from './components/Mascot'
 import { ResultTable } from './components/ResultTable'
 import { SchemaPanel } from './components/SchemaPanel'
+import { SoundToggle } from './components/SoundToggle'
 import { SpeedrunTimer } from './components/SpeedrunTimer'
 import { SpellBar } from './components/SpellBar'
 import { CHALLENGES, detectKeywords } from './lib/challenges'
 import { runQuery, type QueryResult } from './lib/db'
+import { isMuted, playSound, setMuted as setSoundMuted } from './lib/sound'
 import { formatTime } from './lib/speedrun'
 import { compareResults } from './lib/validate'
 
@@ -77,6 +79,7 @@ function loadRecords(): Records {
 export default function App() {
   const [progress, setProgress] = useState<Progress>(loadProgress)
   const [records, setRecords] = useState<Records>(loadRecords)
+  const [muted, setMutedState] = useState(isMuted)
   const [index, setIndex] = useState(0)
   const challenge = CHALLENGES[index]
 
@@ -175,9 +178,16 @@ export default function App() {
     window.setTimeout(() => setShake(false), 300)
   }
 
+  function toggleMute() {
+    const next = !muted
+    setSoundMuted(next)
+    setMutedState(next)
+  }
+
   async function execute() {
     if (running) return
     setRunning(true)
+    playSound('cast')
 
     // O cronômetro começa na primeira execução do desafio atual.
     if (timerStart.current === null) {
@@ -224,6 +234,7 @@ export default function App() {
           setXpGain({ amount: challenge.xp, id: Date.now() })
         }
         setBurst((n) => n + 1)
+        playSound('success')
         setFeedback({
           kind: 'success',
           id: Date.now(),
@@ -233,11 +244,13 @@ export default function App() {
               : 'Feitiço perfeito! Você já dominou este desafio.') + timeText,
         })
       } else {
+        playSound('error')
         setFeedback({ kind: 'error', id: Date.now(), text: verdict.message })
         triggerShake()
       }
     } catch (error) {
       setResult(null)
+      playSound('error')
       setFeedback({
         kind: 'error',
         id: Date.now(),
@@ -308,6 +321,7 @@ export default function App() {
             <span className="font-mono text-[11px] text-muted">
               {progress.xp} XP
             </span>
+            <SoundToggle muted={muted} onToggle={toggleMute} />
           </div>
         </div>
       </header>
