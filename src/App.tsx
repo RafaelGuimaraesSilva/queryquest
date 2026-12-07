@@ -24,35 +24,15 @@ import { SpeedrunTimer } from './components/SpeedrunTimer'
 import { SpellBar } from './components/SpellBar'
 import { CHALLENGES, detectKeywords } from './lib/challenges'
 import { runQuery, type QueryResult } from './lib/db'
+import { XP_PER_LEVEL } from './lib/progress'
 import { isMuted, playSound, setMuted as setSoundMuted } from './lib/sound'
 import { formatTime } from './lib/speedrun'
 import { compareResults } from './lib/validate'
+import { useProgress } from './hooks/useProgress'
 
-const STORAGE_KEY = 'queryquest:progress:v1'
 const SPEEDRUN_KEY = 'queryquest:speedrun:v1'
-const XP_PER_LEVEL = 200
-
-interface Progress {
-  xp: number
-  completed: number[]
-}
 
 type Records = Record<number, number>
-
-function loadProgress(): Progress {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as Progress
-      if (typeof parsed.xp === 'number' && Array.isArray(parsed.completed)) {
-        return parsed
-      }
-    }
-  } catch {
-    /* save corrompido: recomeça */
-  }
-  return { xp: 0, completed: [] }
-}
 
 function loadRecords(): Records {
   try {
@@ -77,7 +57,7 @@ function loadRecords(): Records {
 }
 
 export default function App() {
-  const [progress, setProgress] = useState<Progress>(loadProgress)
+  const { progress, level, levelProgress, complete } = useProgress()
   const [records, setRecords] = useState<Records>(loadRecords)
   const [muted, setMutedState] = useState(isMuted)
   const [index, setIndex] = useState(0)
@@ -100,9 +80,6 @@ export default function App() {
   const [xpGain, setXpGain] = useState<{ amount: number; id: number } | null>(null)
   const [reaction, setReaction] = useState<MascotReaction | null>(null)
   const previousKeywords = useRef<Set<string>>(new Set())
-
-  const level = Math.floor(progress.xp / XP_PER_LEVEL) + 1
-  const levelProgress = (progress.xp % XP_PER_LEVEL) / XP_PER_LEVEL
 
   const keywords = useMemo(() => detectKeywords(query), [query])
 
@@ -140,10 +117,6 @@ export default function App() {
     setQuery(value)
     if (feedback) setFeedback(null)
   }
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
-  }, [progress])
 
   useEffect(() => {
     localStorage.setItem(SPEEDRUN_KEY, JSON.stringify(records))
@@ -206,7 +179,7 @@ export default function App() {
       setRunId((n) => n + 1)
 
       if (verdict.ok) {
-        const firstTime = !progress.completed.includes(challenge.id)
+        const firstTime = complete(challenge.id, challenge.xp)
 
         // O cronômetro para no acerto e o recorde é salvo se for o melhor.
         let timeText = ''
@@ -227,10 +200,6 @@ export default function App() {
         }
 
         if (firstTime) {
-          setProgress((p) => ({
-            xp: p.xp + challenge.xp,
-            completed: [...p.completed, challenge.id],
-          }))
           setXpGain({ amount: challenge.xp, id: Date.now() })
         }
         setBurst((n) => n + 1)
