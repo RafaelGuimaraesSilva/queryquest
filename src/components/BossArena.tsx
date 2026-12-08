@@ -1,0 +1,165 @@
+import type { CSSProperties } from 'react'
+import type { BattleState, DamageEvent } from '../lib/battle'
+import type { Boss } from '../lib/bosses'
+import type { ClauseCheck } from '../lib/clauses'
+import { BossSprite, type BossVisualState } from './BossSprite'
+import { HpBar } from './HpBar'
+
+const STATUS_ICON: Record<ClauseCheck['status'], string> = {
+  hit: '✓',
+  wrong: '✗',
+  missing: '…',
+}
+
+const STATUS_CLASS: Record<ClauseCheck['status'], string> = {
+  hit: 'border-neon/50 bg-neon/10 text-neon',
+  wrong: 'border-rose/50 bg-rose/10 text-rose',
+  missing: 'border-line bg-panel-2/60 text-muted',
+}
+
+interface Props {
+  boss: Boss
+  battle: BattleState
+  events: DamageEvent[]
+  checks: ClauseCheck[]
+  bossState: BossVisualState
+  onRetry: () => void
+}
+
+export function BossArena({
+  boss,
+  battle,
+  events,
+  checks,
+  bossState,
+  onRetry,
+}: Props) {
+  const bossEvents = events.filter((event) => event.target === 'boss')
+  const playerEvents = events.filter((event) => event.target === 'player')
+  const style = { '--boss-accent': boss.accent } as CSSProperties
+
+  return (
+    <div
+      className="relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4"
+      style={style}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-display text-[10px] tracking-wider text-muted">
+          ARENA · DESAFIO {boss.id}
+        </span>
+        <span
+          className="font-display text-[10px] tracking-wider"
+          style={{ color: boss.accent }}
+        >
+          BOSS BATTLE
+        </span>
+      </div>
+
+      <div className="mt-2 flex items-center gap-4">
+        <div className="relative shrink-0">
+          <BossSprite accent={boss.accent} state={bossState} />
+          {bossEvents.map((event, i) => (
+            <span
+              key={event.id}
+              className="qq-damage qq-damage--boss"
+              style={{ animationDelay: `${i * 160}ms` }}
+            >
+              -{event.amount}
+            </span>
+          ))}
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-2">
+          <div>
+            <div
+              className="truncate font-display text-base leading-tight"
+              style={{ color: boss.accent }}
+            >
+              {boss.name}
+            </div>
+            <div className="text-[10px] text-muted">{boss.epithet}</div>
+          </div>
+
+          <HpBar
+            label="HP do boss"
+            current={battle.bossHp}
+            max={battle.bossMaxHp}
+            color={boss.accent}
+          />
+
+          <div className="relative">
+            <HpBar
+              label="Seu HP"
+              current={battle.playerHp}
+              max={battle.playerMaxHp}
+              color="#fb7185"
+            />
+            {playerEvents.map((event, i) => (
+              <span
+                key={event.id}
+                className="qq-damage qq-damage--player"
+                style={{ animationDelay: `${i * 160}ms` }}
+              >
+                -{event.amount}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex h-5 items-center justify-between gap-2">
+            <span className="truncate text-[10px] italic text-muted">
+              “{battle.status === 'victory' ? boss.defeat : boss.quote}”
+            </span>
+            {battle.combo > 1 && (
+              <span
+                key={battle.combo}
+                className="qq-combo shrink-0 rounded-full border border-gold/50 bg-gold/10 px-2 py-0.5 font-display text-[10px] text-gold"
+              >
+                COMBO x{battle.combo}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {checks.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1" aria-label="Avaliação das cláusulas">
+          {checks.map((check, i) => (
+            <span
+              key={`${check.type}-${i}`}
+              className={`rounded border px-1.5 py-0.5 font-mono text-[9px] ${STATUS_CLASS[check.status]}`}
+            >
+              {check.type} {STATUS_ICON[check.status]}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {battle.status !== 'fighting' && (
+        <div
+          className={`mt-3 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 ${
+            battle.status === 'victory'
+              ? 'border-neon/40 bg-neon/10'
+              : 'border-rose/40 bg-rose/10'
+          }`}
+        >
+          <span
+            className={`font-display text-xs ${
+              battle.status === 'victory' ? 'text-neon' : 'text-rose'
+            }`}
+          >
+            {battle.status === 'victory'
+              ? 'VITÓRIA! O boss caiu.'
+              : 'VOCÊ CAIU! Tente outra vez.'}
+          </span>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-md border border-line bg-panel px-2 py-1 font-display text-[10px] text-ink transition-colors duration-150 hover:bg-panel-2"
+          >
+            {battle.status === 'victory' ? 'LUTAR DE NOVO' : 'RENASCER'}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -14,6 +14,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CodeEditor } from './components/CodeEditor'
 import { Confetti } from './components/Confetti'
+import { BossArena } from './components/BossArena'
+import type { BossVisualState } from './components/BossSprite'
 import { Feedback, type FeedbackState } from './components/Feedback'
 import { JoinScene } from './components/JoinScene'
 import { MascotPanel, type MascotMood, type MascotReaction, type ReactionType } from './components/Mascot'
@@ -22,7 +24,18 @@ import { SchemaPanel } from './components/SchemaPanel'
 import { SoundToggle } from './components/SoundToggle'
 import { SpeedrunTimer } from './components/SpeedrunTimer'
 import { SpellBar } from './components/SpellBar'
+import {
+  HINT_COST,
+  createBattle,
+  resolveSyntaxError,
+  resolveTurn,
+  spendHint,
+  type BattleState,
+  type DamageEvent,
+} from './lib/battle'
+import { bossForChallenge } from './lib/bosses'
 import { CHALLENGES, detectKeywords, detectReactions } from './lib/challenges'
+import { evaluateClauses, type ClauseCheck } from './lib/clauses'
 import { runQuery, type QueryResult } from './lib/db'
 import { XP_PER_LEVEL } from './lib/progress'
 import { isMuted, playSound, setMuted as setSoundMuted } from './lib/sound'
@@ -80,6 +93,14 @@ export default function App() {
   const [xpGain, setXpGain] = useState<{ amount: number; id: number } | null>(null)
   const [reaction, setReaction] = useState<MascotReaction | null>(null)
   const previousReactions = useRef<Set<string>>(new Set())
+
+  const boss = bossForChallenge(challenge.id)
+  const [battle, setBattle] = useState<BattleState>(() =>
+    createBattle(bossForChallenge(CHALLENGES[0].id)),
+  )
+  const [damageEvents, setDamageEvents] = useState<DamageEvent[]>([])
+  const [lastChecks, setLastChecks] = useState<ClauseCheck[]>([])
+  const [bossState, setBossState] = useState<BossVisualState>('idle')
 
   const keywords = useMemo(() => detectKeywords(query), [query])
   const reactions = useMemo(() => detectReactions(query), [query])
@@ -139,6 +160,10 @@ export default function App() {
     setResult(null)
     setFeedback(null)
     setShowHint(false)
+    setBattle(createBattle(bossForChallenge(CHALLENGES[nextIndex].id)))
+    setDamageEvents([])
+    setLastChecks([])
+    setBossState('idle')
     timerStart.current = null
     timingRef.current = false
     setTiming(false)
@@ -158,8 +183,39 @@ export default function App() {
     setMutedState(next)
   }
 
+  function handleHint() {
+    if (showHint) {
+      setShowHint(false)
+      return
+    }
+    if (battle.status !== 'fighting') return
+    const next = spendHint(battle)
+    if (!next) return
+    setBattle(next)
+    setShowHint(true)
+  }
+
+  function retryBattle() {
+    setBattle(createBattle(boss))
+    setDamageEvents([])
+    setLastChecks([])
+    setBossState('idle')
+    setFeedback(null)
+  }
+
+  function animateBoss(turn: { state: BattleState; events: DamageEvent[] }) {
+    if (turn.state.status === 'victory') {
+      setBossState('dead')
+      return
+    }
+    const bossWasHit = turn.events.some((event) => event.target === 'boss')
+    const playerWasHit = turn.events.some((event) => event.target === 'player')
+    setBossState(bossWasHit ? 'hit' : playerWasHit ? 'attack' : 'idle')
+    window.setTimeout(() => setBossState('idle'), 700)
+  }
+
   async function execute() {
-    if (running) return
+    if (running || battle.status !== 'fighting') return
     setRunning(true)
     playSound('cast')
 
@@ -178,6 +234,13 @@ export default function App() {
 
       setResult(actual)
       setRunId((n) => n + 1)
+
+      const evaluation = evaluateClauses(query, challenge.solution)
+      const turn = resolveTurn(battle, evaluation, verdict.ok, boss)
+      setBattle(turn.state)
+      setDamageEvents(turn.events)
+      setLastChecks(evaluation.checks)
+      animateBoss(turn)
 
       if (verdict.ok) {
         const firstTime = complete(challenge.id, challenge.xp)
@@ -221,6 +284,11 @@ export default function App() {
     } catch (error) {
       setResult(null)
       playSound('error')
+      const turn = resolveSyntaxError(battle, boss)
+      setBattle(turn.state)
+      setDamageEvents(turn.events)
+      setLastChecks([])
+      animateBoss(turn)
       setFeedback({
         kind: 'error',
         id: Date.now(),
@@ -409,6 +477,15 @@ export default function App() {
 
           <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_290px]">
             <div className="min-w-0 space-y-3">
+              <BossArena
+                boss={boss}
+                battle={battle}
+                events={damageEvents}
+                checks={lastChecks}
+                bossState={bossState}
+                onRetry={retryBattle}
+              />
+
               <div className="rounded-2xl border border-line bg-panel/70 p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-semibold text-muted">
@@ -431,7 +508,7 @@ export default function App() {
                       type="button"
                       whileTap={{ scale: 0.97 }}
                       onClick={() => void execute()}
-                      disabled={running}
+                      disabled={running || battle.status !== 'fighting'}
                       aria-busy={running}
                       aria-label="Conjurar query (Ctrl+Enter)"
                       className="flex items-center gap-1.5 rounded-lg border border-neon/60 bg-neon/15 px-3 py-1.5 font-display text-xs text-neon transition-colors duration-150 hover:bg-neon/25 disabled:opacity-50"
@@ -451,13 +528,17 @@ export default function App() {
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => setShowHint((value) => !value)}
+                    onClick={handleHint}
+                    disabled={
+                      !showHint &&
+                      (battle.status !== 'fighting' || battle.playerHp <= HINT_COST)
+                    }
                     aria-expanded={showHint}
                     aria-controls="challenge-hint"
-                    className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] text-gold/90 transition-colors duration-150 hover:bg-gold/10"
+                    className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] text-gold/90 transition-colors duration-150 hover:bg-gold/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Lightbulb className="size-3.5" aria-hidden />
-                    {showHint ? 'esconder dica' : 'pedir dica'}
+                    {showHint ? 'esconder dica' : `pedir dica (−${HINT_COST} HP)`}
                   </button>
                   <span id="editor-hint" className="font-mono text-[10px] text-muted/60">
                     Ctrl+Enter para conjurar · Esc sai do editor
