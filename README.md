@@ -8,7 +8,7 @@
 
 - **SQL real, não quiz**: cada desafio roda sua query contra um banco SQLite (via `sql.js`/WASM) com um reino de RPG (aventureiros, missões e itens).
 - **Boss Battle**: cada missão é uma luta. Cláusulas certas ferem o boss, cláusulas erradas te machucam, combo aumenta o dano e a query certa desfere o golpe final. Um boss único por desafio, com HP, contra-ataque e dicas que custam HP.
-- **Gamificação**: XP, níveis, progressão em 9 desafios (SELECT → WHERE → ORDER BY → GROUP BY → JOIN → HAVING → subquery → window function), dificuldade em estrelas e progresso salvo no navegador.
+- **Gamificação**: XP, níveis, progressão em 18 desafios organizados em 4 níveis (fundamentos, agregação, junções e mestria), dificuldade em estrelas e progresso salvo no navegador.
 - **Editor com runas**: syntax highlight (CodeMirror) e runas de keywords que acendem conforme você digita.
 - **JOIN visual**: ao escrever um `JOIN`, as duas tabelas se unem na tela.
 - **Feedback animado**: erro faz o editor tremer, acerto solta confetti e XP flutuando.
@@ -17,17 +17,28 @@
 
 ## 🗺️ A jornada
 
-| # | Desafio | Conceito |
-|---|---------|----------|
-| 1 | O Censo do Conselho | `SELECT` |
-| 2 | Só os Veteranos | `WHERE` |
-| 3 | A Relíquia Mais Cara | `ORDER BY` + `LIMIT` |
-| 4 | O Mapa das Missões | `GROUP BY` + agregados |
-| 5 | Quem Fez o Quê | `JOIN` |
-| 6 | O Tesouro da Guilda | `JOIN` + `GROUP BY` + `ORDER BY` |
-| 7 | O Contrato de Elite | `HAVING` |
-| 8 | Acima da Média | subquery escalar |
-| 9 | O Ranking da Guilda | window function (`RANK() OVER`) |
+A campanha é dividida em níveis: cada um libera o próximo quando você domina o anterior.
+
+| Nível | # | Desafio | Conceito |
+|---|---|---|---|
+| I | 1 | O Censo do Conselho | `SELECT` |
+| I | 2 | Só os Veteranos | `WHERE` |
+| I | 3 | A Relíquia Mais Cara | `ORDER BY` + `LIMIT` |
+| I | 10 | O Chamado dos Ricos | `WHERE` + `ORDER BY` |
+| I | 11 | O Espelho Quebrado | `DISTINCT` |
+| I | 12 | O Preço Justo | `BETWEEN` |
+| II | 4 | O Mapa das Missões | `GROUP BY` + agregados |
+| II | 7 | O Contrato de Elite | `HAVING` |
+| II | 13 | O Titã da Média | `AVG` |
+| II | 14 | A Raridade do Poder | `GROUP BY` + `SUM` |
+| III | 5 | Quem Fez o Quê | `JOIN` |
+| III | 6 | O Tesouro da Guilda | `JOIN` + `GROUP BY` |
+| III | 15 | O Arsenal dos Heróis | `JOIN` de 3 tabelas |
+| III | 16 | O Tecelão de Destinos | `JOIN` + `COUNT` |
+| IV | 8 | Acima da Média | subquery escalar |
+| IV | 9 | O Ranking da Guilda | window function (`RANK() OVER`) |
+| IV | 17 | O Cérbero do Tesouro | subquery + `JOIN` |
+| IV | 18 | A Esfinge do Equilíbrio | subquery no `WHERE` |
 
 ## ⚔️ Como funciona a batalha
 

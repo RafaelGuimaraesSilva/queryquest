@@ -34,7 +34,7 @@ import {
   type DamageEvent,
 } from './lib/battle'
 import { bossForChallenge } from './lib/bosses'
-import { CHALLENGES, detectKeywords, detectReactions } from './lib/challenges'
+import { CHALLENGES, CATEGORIES, detectKeywords, detectReactions } from './lib/challenges'
 import { evaluateClauses, type ClauseCheck } from './lib/clauses'
 import { runQuery, type QueryResult } from './lib/db'
 import { XP_PER_LEVEL } from './lib/progress'
@@ -370,61 +370,84 @@ export default function App() {
             <div className="mb-2 flex items-center gap-2 px-1 font-display text-xs text-muted">
               <Map className="size-3.5" aria-hidden /> MAPA DA JORNADA
             </div>
-            <ol className="space-y-1" aria-label="Desafios da jornada">
-              {CHALLENGES.map((item, i) => {
-                const done = progress.completed.includes(item.id)
-                const unlocked =
-                  i === 0 || progress.completed.includes(CHALLENGES[i - 1].id)
-                const current = i === index
+            <div className="space-y-3" aria-label="Desafios da jornada">
+              {CATEGORIES.map((category) => {
+                const entries = CHALLENGES.map((item, i) => ({ item, i })).filter(
+                  ({ item }) => item.category === category.id,
+                )
+                if (entries.length === 0) return null
+                const completedInCategory = entries.filter(({ item }) =>
+                  progress.completed.includes(item.id),
+                ).length
                 return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => unlocked && selectChallenge(i)}
-                      disabled={!unlocked}
-                      aria-current={current ? 'step' : undefined}
-                      aria-label={`Desafio ${item.id}: ${item.title}${
-                        done ? ', dominado' : !unlocked ? ', bloqueado' : ''
-                      }${current ? ', desafio atual' : ''}`}
-                      className={`flex w-full items-center gap-2 rounded-lg border px-2 py-2 text-left text-xs transition-colors duration-150 ${
-                        current
-                          ? 'border-neon/50 bg-neon/5 text-ink'
-                          : unlocked
-                            ? 'border-transparent text-muted hover:border-line hover:bg-panel-2/60'
-                            : 'cursor-not-allowed border-transparent text-muted/40'
-                      }`}
-                    >
-                      <span
-                        className={`flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-[10px] ${
-                          done
-                            ? 'border-neon/50 bg-neon/10 text-neon'
-                            : current
-                              ? 'border-neon/50 text-neon'
-                              : 'border-line text-muted/60'
-                        }`}
-                      >
-                        {done ? (
-                          <Check className="size-3.5" aria-hidden />
-                        ) : unlocked ? (
-                          item.id
-                        ) : (
-                          <Lock className="size-3" aria-hidden />
-                        )}
+                  <div key={category.id}>
+                    <div className="mb-1 flex items-baseline justify-between gap-2 px-1">
+                      <span className="font-display text-[10px] tracking-wider text-violet">
+                        {category.name}
                       </span>
-                      <span className="min-w-0 flex-1 truncate">
-                        {item.title}
+                      <span className="truncate text-[9px] text-muted/70">
+                        {completedInCategory}/{entries.length} · {category.subtitle}
                       </span>
-                      {current && (
-                        <ChevronRight
-                          className="size-3.5 shrink-0 text-neon"
-                          aria-hidden
-                        />
-                      )}
-                    </button>
-                  </li>
+                    </div>
+                    <ol className="space-y-1">
+                      {entries.map(({ item, i }) => {
+                        const done = progress.completed.includes(item.id)
+                        const unlocked =
+                          i === 0 || progress.completed.includes(CHALLENGES[i - 1].id)
+                        const current = i === index
+                        return (
+                          <li key={item.id}>
+                            <button
+                              type="button"
+                              onClick={() => unlocked && selectChallenge(i)}
+                              disabled={!unlocked}
+                              aria-current={current ? 'step' : undefined}
+                              aria-label={`Desafio ${item.id}: ${item.title}${
+                                done ? ', dominado' : !unlocked ? ', bloqueado' : ''
+                              }${current ? ', desafio atual' : ''}`}
+                              className={`flex w-full items-center gap-2 rounded-lg border px-2 py-2 text-left text-xs transition-colors duration-150 ${
+                                current
+                                  ? 'border-neon/50 bg-neon/5 text-ink'
+                                  : unlocked
+                                    ? 'border-transparent text-muted hover:border-line hover:bg-panel-2/60'
+                                    : 'cursor-not-allowed border-transparent text-muted/40'
+                              }`}
+                            >
+                              <span
+                                className={`flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-[10px] ${
+                                  done
+                                    ? 'border-neon/50 bg-neon/10 text-neon'
+                                    : current
+                                      ? 'border-neon/50 text-neon'
+                                      : 'border-line text-muted/60'
+                                }`}
+                              >
+                                {done ? (
+                                  <Check className="size-3.5" aria-hidden />
+                                ) : unlocked ? (
+                                  item.id
+                                ) : (
+                                  <Lock className="size-3" aria-hidden />
+                                )}
+                              </span>
+                              <span className="min-w-0 flex-1 truncate">
+                                {item.title}
+                              </span>
+                              {current && (
+                                <ChevronRight
+                                  className="size-3.5 shrink-0 text-neon"
+                                  aria-hidden
+                                />
+                              )}
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ol>
+                  </div>
                 )
               })}
-            </ol>
+            </div>
           </div>
           <div className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-panel/60 p-3 text-[11px] text-muted">
             <Trophy className="size-4 text-gold" aria-hidden />
