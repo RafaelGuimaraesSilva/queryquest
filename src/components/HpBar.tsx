@@ -18,7 +18,7 @@ export function HpBar({ label, current, max, color }: Props) {
         </span>
       </div>
       <div
-        className="mt-1 h-2.5 overflow-hidden rounded-full border border-line bg-panel-2"
+        className="relative mt-1 h-2.5 overflow-hidden rounded-full border border-line bg-panel-2"
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
@@ -29,6 +29,7 @@ export function HpBar({ label, current, max, color }: Props) {
           className="qq-hp-fill h-full w-full rounded-full"
           style={{ backgroundColor: color, transform: `scaleX(${ratio})` }}
         />
+        <div className="qq-hp-segments pointer-events-none absolute inset-0" aria-hidden />
       </div>
     </div>
   )

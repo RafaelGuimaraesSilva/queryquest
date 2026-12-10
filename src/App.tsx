@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import {
   Check,
   ChevronRight,
@@ -368,7 +367,7 @@ export default function App() {
       <main className="mx-auto grid max-w-7xl gap-4 px-4 py-5 lg:grid-cols-[250px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-16 lg:self-start">
           <div className="rounded-2xl border border-line bg-panel/60 p-3">
-            <div className="mb-2 flex items-center gap-2 px-1 font-display text-xs text-muted">
+            <div className="qq-plaque mb-2 px-1">
               <Map className="size-3.5" aria-hidden /> MAPA DA JORNADA
             </div>
             <div className="space-y-3" aria-label="Desafios da jornada">
@@ -390,7 +389,7 @@ export default function App() {
                         {completedInCategory}/{entries.length} · {category.subtitle}
                       </span>
                     </div>
-                    <ol className="space-y-1">
+                    <ol className="relative space-y-1 before:absolute before:bottom-2 before:left-[21px] before:top-2 before:w-px before:bg-line/60">
                       {entries.map(({ item, i }) => {
                         const done = progress.completed.includes(item.id)
                         const unlocked =
@@ -415,9 +414,9 @@ export default function App() {
                               }`}
                             >
                               <span
-                                className={`flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-[10px] ${
+                                className={`relative z-10 flex size-6 shrink-0 items-center justify-center rounded-md border bg-panel font-mono text-[10px] ${
                                   done
-                                    ? 'border-neon/50 bg-neon/10 text-neon'
+                                    ? 'border-neon/50 text-neon'
                                     : current
                                       ? 'border-neon/50 text-neon'
                                       : 'border-line text-muted/60'
@@ -491,7 +490,7 @@ export default function App() {
                 recordId={recordPulse}
               />
             </div>
-            <h1 className="mt-2 font-display text-2xl text-ink sm:text-3xl">
+            <h1 className="qq-title mt-2 text-2xl text-ink sm:text-3xl">
               {challenge.title}
             </h1>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
@@ -512,7 +511,7 @@ export default function App() {
 
               <div className="rounded-2xl border border-line bg-panel/70 p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+                  <div className="qq-label flex items-center gap-2">
                     <Terminal className="size-3.5" aria-hidden /> GRIMÓRIO SQL
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -528,18 +527,17 @@ export default function App() {
                     >
                       <RotateCcw className="size-3.5" aria-hidden />
                     </button>
-                    <motion.button
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.97 }}
                       onClick={() => void execute()}
                       disabled={running || battle.status !== 'fighting'}
                       aria-busy={running}
                       aria-label="Conjurar query (Ctrl+Enter)"
-                      className="flex items-center gap-1.5 rounded-lg border border-neon/60 bg-neon/15 px-3 py-1.5 font-display text-xs text-neon transition-colors duration-150 hover:bg-neon/25 disabled:opacity-50"
+                      className="qq-btn flex items-center gap-1.5 rounded-lg border border-neon/60 bg-neon/15 px-3 py-1.5 font-display text-xs text-neon hover:bg-neon/25 disabled:opacity-50"
                     >
                       <Play className="size-3.5" aria-hidden />
                       {running ? 'CONJURANDO...' : 'CONJURAR'}
-                    </motion.button>
+                    </button>
                   </div>
                 </div>
 
@@ -585,7 +583,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => selectChallenge(index + 1)}
-                  className="flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold/10 px-3 py-1.5 font-display text-xs text-gold transition-colors duration-150 hover:bg-gold/20"
+                  className="qq-btn flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold/10 px-3 py-1.5 font-display text-xs text-gold hover:bg-gold/20"
                 >
                   PRÓXIMO DESAFIO <ChevronRight className="size-3.5" aria-hidden />
                 </button>

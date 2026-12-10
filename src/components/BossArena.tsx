@@ -43,16 +43,8 @@ export function BossArena({
       className="qq-frame relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4"
       style={style}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-display text-[10px] tracking-wider text-muted">
-          ARENA · DESAFIO {boss.id}
-        </span>
-        <span
-          className="font-display text-[10px] tracking-wider"
-          style={{ color: boss.accent }}
-        >
-          BOSS BATTLE
-        </span>
+      <div className="qq-plaque">
+        ARENA · DESAFIO {boss.id}
       </div>
 
       <div className="mt-2 flex items-center gap-4">
@@ -72,12 +64,14 @@ export function BossArena({
         <div className="min-w-0 flex-1 space-y-2">
           <div>
             <div
-              className="truncate font-display text-base leading-tight"
+              className="truncate font-sans text-lg font-bold leading-tight tracking-tight"
               style={{ color: boss.accent }}
             >
               {boss.name}
             </div>
-            <div className="text-[10px] text-muted">{boss.epithet}</div>
+            <div className="font-display text-[9px] uppercase tracking-[0.16em] text-muted">
+              {boss.epithet}
+            </div>
           </div>
 
           <HpBar
@@ -154,7 +148,7 @@ export function BossArena({
           <button
             type="button"
             onClick={onRetry}
-            className="rounded-md border border-line bg-panel px-2 py-1 font-display text-[10px] text-ink transition-colors duration-150 hover:bg-panel-2"
+            className="qq-btn rounded-md border border-line bg-panel px-2 py-1 font-display text-[10px] text-ink hover:bg-panel-2"
           >
             {battle.status === 'victory' ? 'LUTAR DE NOVO' : 'RENASCER'}
           </button>

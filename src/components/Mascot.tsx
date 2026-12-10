@@ -124,7 +124,7 @@ export function MascotPanel({ mood, reaction }: Props) {
 
   return (
     <div className="rounded-xl border border-line bg-panel/70 p-3">
-      <div className="mb-1 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted">
+      <div className="qq-plaque mb-1">
         <Sparkles className="size-3.5" aria-hidden /> O MAGO QUERY
       </div>
 

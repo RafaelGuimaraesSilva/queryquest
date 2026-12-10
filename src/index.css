@@ -232,6 +232,72 @@ body {
   border-bottom: 2px solid;
 }
 
+/* ---------- segunda passada: ornamentos ---------- */
+
+/* rótulo de painel: só a voz pixel, sem filetes */
+.qq-label {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--color-muted);
+}
+
+/* placa de título de painel, com filetes que se dissolvem */
+.qq-plaque {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--color-muted);
+}
+.qq-plaque::before,
+.qq-plaque::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--color-line));
+}
+.qq-plaque::after {
+  background: linear-gradient(90deg, var(--color-line), transparent);
+}
+
+/* título de desafio: sans editorial no lugar da pixel */
+.qq-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* botão de fliperama: sombra dura que afunda no clique */
+.qq-btn {
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.12s var(--ease-out),
+    box-shadow 0.12s var(--ease-out),
+    background-color 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out);
+}
+.qq-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+.qq-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* divisórias da barra de HP, estilo medidor de RPG */
+.qq-hp-segments {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(10% - 2px),
+    rgba(11, 9, 24, 0.55) calc(10% - 2px) 10%
+  );
+}
+
 /* ponto pulsante do cronômetro em andamento */
 @keyframes qq-timer-dot {
   0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(124, 252, 154, 0.5); }

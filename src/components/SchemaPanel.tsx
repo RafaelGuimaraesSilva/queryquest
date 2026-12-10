@@ -24,7 +24,7 @@ export function SchemaPanel({ query }: Props) {
 
   return (
     <div className="rounded-xl border border-line bg-panel/70 p-3">
-      <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted">
+      <div className="qq-plaque mb-2">
         <ScrollText className="size-3.5" aria-hidden />
         GRIMÓRIO DE TABELAS
       </div>
