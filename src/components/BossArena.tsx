@@ -40,7 +40,7 @@ export function BossArena({
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4"
+      className="qq-frame relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4"
       style={style}
     >
       <div className="flex items-center justify-between gap-2">

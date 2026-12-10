@@ -48,7 +48,7 @@ export function ResultTable({ result, runId }: Props) {
                 <th
                   key={col}
                   scope="col"
-                  className="border-b border-line px-3 py-2 text-left font-semibold text-violet"
+                  className="border-b border-line px-3 py-2 text-left font-semibold text-gold"
                 >
                   {col}
                 </th>
@@ -59,7 +59,7 @@ export function ResultTable({ result, runId }: Props) {
             {result.values.map((row, rowIndex) => (
               <tr
                 key={rowIndex}
-                className="qq-row-in odd:bg-panel/40 hover:bg-violet/5"
+                className="qq-row-in odd:bg-panel/40 hover:bg-gold/5"
                 style={{ animationDelay: `${Math.min(rowIndex, 14) * 40}ms` }}
               >
                 {row.map((cell, cellIndex) => (

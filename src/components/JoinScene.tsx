@@ -9,11 +9,11 @@ interface Props {
 function TableCard({ name, side }: { name: string; side: 'left' | 'right' }) {
   return (
     <div
-      className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-violet/40 bg-panel-2 px-3 py-2 ${
+      className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-gold/40 bg-panel-2 px-3 py-2 ${
         side === 'left' ? 'qq-join-left' : 'qq-join-right'
       }`}
     >
-      <Database className="size-4 shrink-0 text-violet" aria-hidden />
+      <Database className="size-4 shrink-0 text-gold" aria-hidden />
       <span className="truncate font-mono text-xs text-ink">{name}</span>
     </div>
   )
@@ -23,14 +23,14 @@ export function JoinScene({ active, leftTable, rightTable }: Props) {
   if (!active) {
     return (
       <div className="rounded-xl border border-dashed border-line/70 px-3 py-4 text-center text-[11px] text-muted/70">
-        Escreva um <span className="font-mono text-violet">JOIN</span> e veja as tabelas
+        Escreva um <span className="font-mono text-gold">JOIN</span> e veja as tabelas
         se unirem aqui.
       </div>
     )
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-violet/30 bg-violet/5 px-3 py-4">
+    <div className="relative overflow-hidden rounded-xl border border-gold/30 bg-gold/5 px-3 py-4">
       <div className="relative flex items-center gap-1">
         <TableCard name={leftTable} side="left" />
         <div className="relative z-10 flex shrink-0 items-center justify-center">

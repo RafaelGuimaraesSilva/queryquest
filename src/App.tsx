@@ -8,6 +8,7 @@ import {
   Play,
   RotateCcw,
   Star,
+  Swords,
   Terminal,
   Trophy,
 } from 'lucide-react'
@@ -324,11 +325,11 @@ export default function App() {
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
-          <span className="font-display text-2xl leading-none text-neon">
-            QueryQuest
+          <span className="font-display text-2xl leading-none tracking-tight text-ink">
+            Query<span className="text-gold">Quest</span>
           </span>
-          <span className="hidden font-display text-[10px] tracking-wider text-muted sm:inline">
-            ⚔ APRENDA SQL JOGANDO
+          <span className="hidden items-center gap-1 font-display text-[10px] tracking-wider text-muted sm:flex">
+            <Swords className="size-3 text-gold" aria-hidden /> APRENDA SQL JOGANDO
           </span>
           <div className="ml-auto flex items-center gap-3">
             <div className="relative">
@@ -346,7 +347,7 @@ export default function App() {
             </div>
             <div className="h-2 w-24 overflow-hidden rounded-full bg-panel-2 sm:w-40">
               <div
-                className="qq-xp-fill h-full w-full rounded-full bg-gradient-to-r from-violet to-neon"
+                className="qq-xp-fill qq-xp-stripes h-full w-full rounded-full"
                 style={{ transform: `scaleX(${levelProgress})` }}
                 role="progressbar"
                 aria-label={`Progresso de XP no nível ${level}`}
@@ -382,7 +383,7 @@ export default function App() {
                 return (
                   <div key={category.id}>
                     <div className="mb-1 flex items-baseline justify-between gap-2 px-1">
-                      <span className="font-display text-[10px] tracking-wider text-violet">
+                      <span className="font-display text-[10px] tracking-wider text-gold">
                         {category.name}
                       </span>
                       <span className="truncate text-[9px] text-muted/70">
@@ -458,9 +459,9 @@ export default function App() {
         <section className="relative min-w-0">
           <Confetti burstId={burst} />
 
-          <article className="relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4 sm:p-5">
+          <article className="qq-frame relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-violet/40 bg-violet/10 px-2 py-0.5 font-display text-[10px] text-violet">
+              <span className="rounded-md border border-gold/40 bg-gold/10 px-2 py-0.5 font-display text-[10px] text-gold">
                 DESAFIO {challenge.id}
               </span>
               <span
@@ -584,7 +585,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => selectChallenge(index + 1)}
-                  className="flex items-center gap-1.5 rounded-lg border border-violet/50 bg-violet/10 px-3 py-1.5 font-display text-xs text-violet transition-colors duration-150 hover:bg-violet/20"
+                  className="flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold/10 px-3 py-1.5 font-display text-xs text-gold transition-colors duration-150 hover:bg-gold/20"
                 >
                   PRÓXIMO DESAFIO <ChevronRight className="size-3.5" aria-hidden />
                 </button>
