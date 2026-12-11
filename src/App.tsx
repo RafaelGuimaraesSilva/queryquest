@@ -26,6 +26,7 @@ import { HINT_COST } from './lib/battle'
 import { bossForChallenge } from './lib/bosses'
 import { CHALLENGES, detectKeywords, detectReactions } from './lib/challenges'
 import { evaluateClauses } from './lib/clauses'
+import { dailyChallenge } from './lib/daily'
 import { runQuery, type QueryResult } from './lib/db'
 import { relicBonuses } from './lib/relics'
 import { exportProgress, importProgress } from './lib/savefile'
@@ -63,7 +64,8 @@ type Records = SpeedrunRecords
 type SaveMessage = { kind: 'success' | 'error'; text: string }
 
 export default function App() {
-  const { progress, level, levelProgress, complete, reset, reload } = useProgress()
+  const { progress, level, levelProgress, complete, claimDailyBonus, reset, reload } =
+    useProgress()
   const [records, setRecords] = useState<Records>(loadSpeedrunRecords)
   const [muted, setMutedState] = useState(isMuted)
   const [saveMessage, setSaveMessage] = useState<SaveMessage | null>(null)
@@ -300,6 +302,12 @@ export default function App() {
       if (verdict.ok) {
         const firstTime = complete(challenge.id, challenge.xp)
 
+        // O desafio do dia rende um bônus fixo, uma vez por dia.
+        const now = new Date()
+        const dailyBonusXp =
+          dailyChallenge(now).id === challenge.id ? claimDailyBonus(now) : 0
+        const gainedXp = (firstTime ? challenge.xp : 0) + dailyBonusXp
+
         // O cronômetro para no acerto e o recorde é salvo se for o melhor.
         let timeText = ''
         if (timingRef.current && timerStart.current !== null) {
@@ -318,18 +326,22 @@ export default function App() {
           }
         }
 
-        if (firstTime) {
-          setXpGain({ amount: challenge.xp, id: Date.now() })
+        if (gainedXp > 0) {
+          setXpGain({ amount: gainedXp, id: Date.now() })
         }
         setBurst((n) => n + 1)
         playSound('success')
+        const bonusText =
+          dailyBonusXp > 0 ? ` Bônus diário: +${dailyBonusXp} XP.` : ''
         setFeedback({
           kind: 'success',
           id: Date.now(),
           text:
             (firstTime
               ? `Feitiço perfeito! +${challenge.xp} XP`
-              : 'Feitiço perfeito! Você já dominou este desafio.') + timeText,
+              : 'Feitiço perfeito! Você já dominou este desafio.') +
+            bonusText +
+            timeText,
         })
 
         if (rush.active) {
