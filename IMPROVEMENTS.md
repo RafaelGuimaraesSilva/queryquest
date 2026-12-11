@@ -30,7 +30,7 @@ nunca dar push.
   - Faça: adicione testes de axe para `Header` e `BossArena` (desative só a regra color-contrast, como no teste existente). Na `BossArena`, adicione uma região `aria-live="polite"` que anuncia o resultado do último turno em uma frase ("Boss levou 35 de dano", "Você levou 20 de dano") e garanta que o combo tenha aria-label.
   - Aceite: testes verdes e nenhuma violação de axe.
 
-- [ ] **Sons de combate** · áudio
+- [x] **Sons de combate** · áudio
   - Contexto: `src/lib/sound.ts` sintetiza `cast`, `success` e `error` com Web Audio e tem testes.
   - Faça: adicione `hit` (impacto curto) e `hurt` (grave descendente) ao tipo `SoundName` e à função `playSound`. Toque `hit` quando o turno tiver evento no boss e `hurt` quando tiver evento no jogador, no `execute` do App. Atualize `src/lib/sound.test.ts` com o que fizer sentido testar sem AudioContext.
   - Aceite: lint/build/test verdes.
