@@ -1,4 +1,4 @@
-# Melhorias de engenharia
+﻿# Melhorias de engenharia
 
 Fila executada por `scripts/engineering-loop.ps1`: o loop pega o primeiro item
 `- [ ]`, roda uma sessão autônoma do OpenCode com o bloco da tarefa como prompt,
@@ -55,12 +55,12 @@ nunca dar push.
   - Faça: adicione `grantXp(progress, xp)` e um bônus fixo (ex.: 50 XP) concedido uma vez por dia quando o jogador domina o desafio diário. Guarde `dailyBonus` (data + aplicado) no Progress com migração compatível do formato antigo. No App, ao vencer, se o desafio é o diário e o bônus do dia ainda não foi dado, conceda-o e mostre no feedback "Bônus diário: +50 XP". Cubra com testes.
   - Aceite: testes verdes e progresso antigo do localStorage continua carregando.
 
-- [ ] **Histórico de tentativas por sessão** · feature
+- [!] **Histórico de tentativas por sessão** · feature
   - Contexto: o App guarda `lastChecks` e o feedback do último turno; ao trocar de desafio tudo é resetado.
   - Faça: guarde as últimas 5 tentativas (query digitada + resumo do veredito: acertou ou quantas cláusulas errou) por desafio em memória. Na arena ou abaixo do editor, mostre um painel colapsável "Tentativas" com a lista, destacando a última. Sem persistir em localStorage.
   - Aceite: lint/build/test verdes e o painel não aparece antes da primeira tentativa.
 
-- [ ] **Preload do wasm ao focar o editor** · performance
+- [x] **Preload do wasm ao focar o editor** · performance
   - Contexto: `src/lib/db.ts` carrega o sql.js e o wasm sob demanda na primeira execução, o que causa ~1s de espera na primeira conjuração.
   - Faça: exponha `preloadDb()` (chama `getDb()` e ignora erros) e dispare-a uma única vez quando o editor receber foco. Meça com um comentário no PR explicando o ganho esperado.
   - Aceite: lint/build/test verdes e nenhum erro no console quando não há suporte.
