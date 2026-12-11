@@ -48,7 +48,21 @@ function parseProgress(value: unknown): Progress | null {
     if (typeof id !== 'number' || !Number.isFinite(id)) return null
     completed.push(id)
   }
-  return { xp: value.xp, completed }
+  const progress: Progress = { xp: value.xp, completed }
+  if (value.dailyBonus !== undefined) {
+    if (
+      !isRecord(value.dailyBonus) ||
+      typeof value.dailyBonus.date !== 'string' ||
+      typeof value.dailyBonus.applied !== 'boolean'
+    ) {
+      return null
+    }
+    progress.dailyBonus = {
+      date: value.dailyBonus.date,
+      applied: value.dailyBonus.applied,
+    }
+  }
+  return progress
 }
 
 function parseSpeedrun(value: unknown): SpeedrunRecords | null {
