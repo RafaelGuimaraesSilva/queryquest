@@ -50,7 +50,7 @@ nunca dar push.
   - Faça: crie `src/lib/savefile.ts` com `exportProgress()` (objeto com progress, speedrun, rush e versão) e `importProgress(json)` (valida a forma, retorna ok/erro e grava no storage). Na sidebar, adicione dois botões pequenos: exportar (baixa um `.json`) e importar (input file), com feedback simples. Cubra com testes unitários.
   - Aceite: lint/build/test verdes; importar um arquivo inválido não zera o progresso.
 
-- [ ] **Bônus de XP do desafio diário** · feature
+- [x] **Bônus de XP do desafio diário** · feature
   - Contexto: `src/lib/progress.ts` tem `completeChallenge(progress, id, xp)` que só concede XP na primeira conclusão; `src/lib/daily.ts` decide o desafio do dia.
   - Faça: adicione `grantXp(progress, xp)` e um bônus fixo (ex.: 50 XP) concedido uma vez por dia quando o jogador domina o desafio diário. Guarde `dailyBonus` (data + aplicado) no Progress com migração compatível do formato antigo. No App, ao vencer, se o desafio é o diário e o bônus do dia ainda não foi dado, conceda-o e mostre no feedback "Bônus diário: +50 XP". Cubra com testes.
   - Aceite: testes verdes e progresso antigo do localStorage continua carregando.
