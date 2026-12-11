@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { STORAGE_KEY } from '../lib/progress'
+import { DAILY_BONUS_XP, STORAGE_KEY } from '../lib/progress'
 import { useProgress } from './useProgress'
 
 beforeEach(() => {
@@ -87,5 +87,31 @@ describe('useProgress', () => {
     expect(result.current.progress).toEqual({ xp: 340, completed: [1, 2] })
     expect(result.current.level).toBe(2)
     expect(result.current.levelProgress).toBe(0.7)
+  })
+
+  it('claimDailyBonus concede o bônus uma vez por dia', () => {
+    const day = new Date('2026-12-11T15:00:00Z')
+    const { result } = renderHook(() => useProgress())
+    let first = 0
+
+    act(() => {
+      first = result.current.claimDailyBonus(day)
+    })
+
+    expect(first).toBe(DAILY_BONUS_XP)
+    expect(result.current.progress.xp).toBe(DAILY_BONUS_XP)
+    expect(readStorage()).toEqual({
+      xp: DAILY_BONUS_XP,
+      completed: [],
+      dailyBonus: { date: '2026-12-11', applied: true },
+    })
+
+    let repeated = DAILY_BONUS_XP
+    act(() => {
+      repeated = result.current.claimDailyBonus(day)
+    })
+
+    expect(repeated).toBe(0)
+    expect(result.current.progress.xp).toBe(DAILY_BONUS_XP)
   })
 })

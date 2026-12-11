@@ -67,6 +67,25 @@ describe('savefile', () => {
     expect(loadRushRecord(storage)).toBe(validSave.rush)
   })
 
+  it('preserva o bônus diário ao importar e exportar', () => {
+    const storage = memoryStorage()
+    const save: SaveFile = {
+      ...validSave,
+      progress: {
+        xp: 340,
+        completed: [1, 2],
+        dailyBonus: { date: '2026-12-11', applied: true },
+      },
+    }
+
+    expect(importProgress(JSON.stringify(save), storage)).toEqual({
+      ok: true,
+      data: save,
+    })
+    expect(loadProgress(storage)).toEqual(save.progress)
+    expect(exportProgress(storage).progress).toEqual(save.progress)
+  })
+
   it('remove o recorde do rush quando o save importado não tem um', () => {
     const storage = memoryStorage()
     saveRushRecord(99000, storage)
