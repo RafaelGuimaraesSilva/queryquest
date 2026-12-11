@@ -88,6 +88,35 @@ describe('BossArena', () => {
     expect(screen.getByLabelText('Combo x2')).toBeTruthy()
   })
 
+  it('destaca o golpe final com texto e classe no boss', () => {
+    const events: DamageEvent[] = [
+      { id: 'boss-0', target: 'boss', amount: 40, kind: 'finisher', label: 'GOLPE FINAL' },
+    ]
+    const { container } = render(
+      <BossArena
+        {...baseProps}
+        events={events}
+        battle={{ ...createBattle(boss), bossHp: 0, status: 'victory' }}
+        bossState="dead"
+      />,
+    )
+
+    expect(screen.getByText('GOLPE FINAL')).toBeTruthy()
+    expect(container.querySelector('.qq-boss--finisher')).toBeTruthy()
+  })
+
+  it('solta uma faísca por cláusula acertada', () => {
+    const events: DamageEvent[] = [
+      { id: 'boss-0', target: 'boss', amount: 15, kind: 'hit', label: 'SELECT' },
+      { id: 'boss-1', target: 'boss', amount: 20, kind: 'hit', label: 'FROM' },
+    ]
+    const { container } = render(
+      <BossArena {...baseProps} events={events} turnId={3} />,
+    )
+
+    expect(container.querySelectorAll('.qq-spark')).toHaveLength(2)
+  })
+
   it('não tem violações de acessibilidade óbvias', async () => {
     const { container } = render(
       <BossArena

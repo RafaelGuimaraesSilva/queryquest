@@ -23,6 +23,8 @@ interface Props {
   events: DamageEvent[]
   checks: ClauseCheck[]
   bossState: BossVisualState
+  /** muda a cada turno; reinicia as animações de faísca/golpe final */
+  turnId?: number
   onRetry: () => void
 }
 
@@ -32,10 +34,13 @@ export function BossArena({
   events,
   checks,
   bossState,
+  turnId = 0,
   onRetry,
 }: Props) {
   const bossEvents = events.filter((event) => event.target === 'boss')
   const playerEvents = events.filter((event) => event.target === 'player')
+  const hitSparks = bossEvents.filter((event) => event.kind === 'hit')
+  const finisher = events.some((event) => event.kind === 'finisher')
   const bossDamage = bossEvents.reduce((total, event) => total + event.amount, 0)
   const playerDamage = playerEvents.reduce(
     (total, event) => total + event.amount,
@@ -59,13 +64,27 @@ export function BossArena({
         {announcement}
       </p>
 
+      {finisher && (
+        <span key={`finisher-${turnId}`} className="qq-finisher-text" aria-hidden>
+          GOLPE FINAL
+        </span>
+      )}
+
       <div className="qq-plaque">
         ARENA · DESAFIO {boss.id}
       </div>
 
       <div className="mt-2 flex items-center gap-4">
         <div className="relative shrink-0">
-          <BossSprite accent={boss.accent} state={bossState} />
+          <BossSprite accent={boss.accent} state={bossState} finisher={finisher} />
+          {hitSparks.map((event, i) => (
+            <span
+              key={`spark-${turnId}-${event.id}`}
+              className="qq-spark"
+              style={{ animationDelay: `${i * 120}ms` }}
+              aria-hidden
+            />
+          ))}
           {bossEvents.map((event, i) => (
             <span
               key={event.id}

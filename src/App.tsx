@@ -452,6 +452,7 @@ export default function App() {
                 events={damageEvents}
                 checks={lastChecks}
                 bossState={bossState}
+                turnId={runId}
                 onRetry={retryBattle}
               />
 

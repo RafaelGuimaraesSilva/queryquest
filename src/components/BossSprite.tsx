@@ -3,13 +3,16 @@ export type BossVisualState = 'idle' | 'hit' | 'attack' | 'dead'
 interface Props {
   accent: string
   state: BossVisualState
+  finisher?: boolean
 }
 
-export function BossSprite({ accent, state }: Props) {
+export function BossSprite({ accent, state, finisher = false }: Props) {
   return (
     <svg
       viewBox="0 0 120 120"
-      className={`qq-boss qq-boss--${state} h-24 w-24 sm:h-28 sm:w-28`}
+      className={`qq-boss qq-boss--${state}${
+        finisher ? ' qq-boss--finisher' : ''
+      } h-24 w-24 sm:h-28 sm:w-28`}
       aria-hidden
     >
       <ellipse cx="60" cy="112" rx="30" ry="5" fill="rgba(0,0,0,0.4)" />

@@ -35,7 +35,7 @@ nunca dar push.
   - Faça: adicione `hit` (impacto curto) e `hurt` (grave descendente) ao tipo `SoundName` e à função `playSound`. Toque `hit` quando o turno tiver evento no boss e `hurt` quando tiver evento no jogador, no `execute` do App. Atualize `src/lib/sound.test.ts` com o que fizer sentido testar sem AudioContext.
   - Aceite: lint/build/test verdes.
 
-- [ ] **Golpe final dramático e ataque do jogador** · vjuiz
+- [x] **Golpe final dramático e ataque do jogador** · vjuiz
   - Contexto: `BossSprite` tem estados idle/hit/attack/dead; a arena mostra números de dano.
   - Faça: quando o evento do turno for `finisher`, dispare no boss um flash branco + shake mais forte (ex.: classe CSS `qq-boss--finisher` com keyframes próprios, respeitando prefers-reduced-motion) e mostre um texto "GOLPE FINAL" grande sobre a arena. Quando o jogador acertar cláusulas, mostre uma partícula/faísca dourada voando em direção ao boss (CSS puro, uma por evento de hit, sem canvas).
   - Aceite: lint/build/test verdes e nenhum layout shift.
