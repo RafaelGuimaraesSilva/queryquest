@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getDb, runQuery } from './db'
+import { getDb, preloadDb, runQuery } from './db'
 
 describe('runQuery', () => {
   it('devolve colunas e linhas de uma query válida', async () => {
@@ -56,5 +56,19 @@ describe('getDb', () => {
     const second = await getDb()
 
     expect(second).toBe(first)
+  })
+})
+
+describe('preloadDb', () => {
+  it('aquece o banco sem rejeitar', async () => {
+    await expect(preloadDb()).resolves.toBeUndefined()
+  })
+
+  it('deixa a instância pronta para a primeira query', async () => {
+    await preloadDb()
+
+    const result = await runQuery('SELECT COUNT(*) AS total FROM adventurers;')
+
+    expect(result.values).toEqual([[5]])
   })
 })
