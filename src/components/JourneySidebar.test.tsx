@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CHALLENGES } from '../lib/challenges'
@@ -9,6 +9,12 @@ afterEach(cleanup)
 
 const emptyProgress = { xp: 0, completed: [] as number[] }
 const noop = () => {}
+
+function journeyButtons(): HTMLElement[] {
+  return within(screen.getByLabelText('Desafios da jornada')).getAllByRole(
+    'button',
+  ) as HTMLElement[]
+}
 
 function renderSidebar(progress = emptyProgress, index = 0, onSelect = noop) {
   return render(
@@ -24,21 +30,21 @@ function renderSidebar(progress = emptyProgress, index = 0, onSelect = noop) {
 describe('JourneySidebar', () => {
   it('deixa só o primeiro desafio desbloqueado no início', () => {
     renderSidebar()
-    const buttons = screen.getAllByRole('button')
+    const buttons = journeyButtons()
     expect(buttons[0].hasAttribute('disabled')).toBe(false)
     expect(buttons[1].hasAttribute('disabled')).toBe(true)
   })
 
   it('libera o próximo quando o anterior é dominado', () => {
     renderSidebar({ xp: 40, completed: [1] }, 1)
-    const buttons = screen.getAllByRole('button')
+    const buttons = journeyButtons()
     expect(buttons[1].hasAttribute('disabled')).toBe(false)
   })
 
   it('marca o desafio atual e chama onSelect ao clicar', () => {
     const onSelect = vi.fn()
     renderSidebar(emptyProgress, 0, onSelect)
-    const first = screen.getAllByRole('button')[0]
+    const first = journeyButtons()[0]
     expect(first.getAttribute('aria-current')).toBe('step')
     fireEvent.click(first)
     expect(onSelect).toHaveBeenCalledWith(0)
