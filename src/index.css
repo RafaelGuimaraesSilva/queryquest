@@ -9,21 +9,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0b0918;
-  --color-panel: #14112a;
-  --color-panel-2: #1b1738;
-  --color-line: #2b2554;
-  --color-neon: #7cfc9a;
-  --color-gold: #fbbf24;
-  --color-rose: #fb7185;
-  --color-ink: #ece9ff;
-  --color-muted: #8f88b8;
+  --color-bg: #070a07;
+  --color-panel: #0c110c;
+  --color-panel-2: #131b13;
+  --color-line: #263226;
+  --color-neon: #7dff8a;
+  --color-gold: #ffb000;
+  --color-rose: #ff5c5c;
+  --color-ink: #d9e8d9;
+  --color-muted: #829682;
   --font-display: "Pixelify Sans", ui-sans-serif, system-ui;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui;
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.375rem;
-  --radius-2xl: 0.5rem;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
 }
 
 :root {
@@ -46,18 +49,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* textura de mapa de dungeon + brilho de taverna */
+/* CRT: scanlines + vinheta */
 #root {
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(251, 191, 36, 0.07), transparent),
-    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-  background-size: auto, 32px 32px, 32px 32px;
-  background-repeat: no-repeat, repeat, repeat;
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.16) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
 }
 
 ::selection {
-  background: rgba(251, 191, 36, 0.3);
+  background: rgba(125, 255, 138, 0.25);
 }
 
 /* foco visível consistente para teclado */
@@ -89,12 +93,12 @@ body {
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b3370;
+  background: #3a4d3b;
 }
 
 /* ---------- CodeMirror ---------- */
 .qq-editor .cm-editor {
-  background: #0e0c1f !important;
+  background: #060b06 !important;
   font-family: var(--font-mono) !important;
   font-size: 14px;
   line-height: 1.7;
@@ -103,15 +107,15 @@ body {
   padding: 6px 0;
 }
 .qq-editor .cm-gutters {
-  background: #0e0c1f !important;
+  background: #060b06 !important;
   border-right: 1px solid var(--color-line) !important;
-  color: #4c4480 !important;
+  color: #3f5340 !important;
 }
 .qq-editor .cm-activeLineGutter {
-  background: rgba(167, 139, 250, 0.08) !important;
+  background: rgba(125, 255, 138, 0.06) !important;
 }
 .qq-editor .cm-activeLine {
-  background: rgba(167, 139, 250, 0.05) !important;
+  background: rgba(125, 255, 138, 0.04) !important;
 }
 .qq-editor .cm-content {
   caret-color: var(--color-neon);
@@ -122,7 +126,7 @@ body {
 }
 .qq-editor .cm-selectionBackground,
 .qq-editor .cm-content ::selection {
-  background: rgba(124, 252, 154, 0.16) !important;
+  background: rgba(125, 255, 138, 0.16) !important;
 }
 
 /* ---------- animações ---------- */

@@ -70,7 +70,7 @@ nunca dar push.
   - Faça: adicione uma meta CSP compatível com o app (precisa permitir WebAssembly, styles inline do CodeMirror, fontes locais e fetch do wasm do próprio domínio; sem unsafe-eval se possível, `wasm-unsafe-eval` é necessário). Teste rodando o app e o E2E; se quebrar, ajuste a política e documente. Adicione `npm audit --audit-level=high` como passo do CI.
   - Aceite: E2E verde com a CSP ativa e o passo de audit no `ci.yml`.
 
-- [ ] **Documentação: CONTRIBUTING e README atualizado** · docs
+- [!] **Documentação: CONTRIBUTING e README atualizado** · docs
   - Contexto: o README já cobre o jogo, mas não menciona relíquias, boss rush, desafio diário, conquistas, ou o loop noturno.
   - Faça: crie `CONTRIBUTING.md` (setup, scripts, onde ficam os desafios em JSON, padrão de commits, como rodar testes e E2E, regra de não dar push sem revisão) e atualize o README com as features novas e a estrutura de arquivos atual.
   - Aceite: links do README existem e o tom segue o atual (pt-BR).

@@ -26,3 +26,35 @@
 - 2026-12-07 00:28 Â· iniciando: Melhore o mascote Mago Query: adicione reações para HAVING, DISTINCT, AS e subqueries, e refine as expressões (piscada, olhos acompanhando). Garanta que prefers-reduced-motion desliga as animações de movimento e rode lint/build.
 - 2026-12-07 00:33 Â· concluida em 4,7 min (exit 0): Melhore o mascote Mago Query: adicione reações para HAVING, DISTINCT, AS e subqueries, e refine as expressões (piscada, olhos acompanhando). Garanta que prefers-reduced-motion desliga as animações de movimento e rode lint/build.
 - 2026-12-07 00:33 Â· fim do turno
+- 2026-12-11 01:33 Â· engineering loop iniciado (deadline 2026-12-11 02:33)
+- 2026-12-11 01:33 Â· iniciando: **Testes dos hooks useProgress e useBattle** · testes
+- 2026-12-11 01:33 Â· engineering loop encerrado
+- 2026-12-11 01:34 Â· engineering loop iniciado (deadline 2026-12-11 08:34)
+- 2026-12-11 01:34 Â· iniciando: **Testes dos hooks useProgress e useBattle** · testes
+- 2026-12-11 01:36 Â· tarefa encerrada em 2,1 min: **Testes dos hooks useProgress e useBattle** · testes
+- 2026-12-11 01:36 Â· iniciando: **Mais cenários E2E** · testes
+- 2026-12-11 01:39 Â· tarefa encerrada em 2,8 min: **Mais cenários E2E** · testes
+- 2026-12-11 01:39 Â· iniciando: **Acessibilidade: axe em mais componentes e anúncios vivos** · a11y
+- 2026-12-11 01:41 Â· tarefa encerrada em 1,8 min: **Acessibilidade: axe em mais componentes e anúncios vivos** · a11y
+- 2026-12-11 01:41 Â· iniciando: **Sons de combate** · áudio
+- 2026-12-11 01:43 Â· tarefa encerrada em 1,8 min: **Sons de combate** · áudio
+- 2026-12-11 01:43 Â· iniciando: **Golpe final dramático e ataque do jogador** · vjuiz
+- 2026-12-11 01:45 Â· tarefa encerrada em 2,9 min: **Golpe final dramático e ataque do jogador** · vjuiz
+- 2026-12-11 01:45 Â· iniciando: **Parser de cláusulas: UNION e CTE** · parser
+- 2026-12-11 01:47 Â· tarefa encerrada em 1,9 min: **Parser de cláusulas: UNION e CTE** · parser
+- 2026-12-11 01:47 Â· iniciando: **Exportar e importar progresso** · feature
+- 2026-12-11 01:52 Â· tarefa encerrada em 4,1 min: **Exportar e importar progresso** · feature
+- 2026-12-11 01:52 Â· iniciando: **Bônus de XP do desafio diário** · feature
+- 2026-12-11 01:55 Â· tarefa encerrada em 3,3 min: **Bônus de XP do desafio diário** · feature
+- 2026-12-11 01:55 Â· iniciando: **Histórico de tentativas por sessão** · feature
+- 2026-12-11 02:40 Â· timeout de 45 min: **Histórico de tentativas por sessão** · feature
+- 2026-12-11 02:40 Â· tarefa encerrada em 45 min: **Histórico de tentativas por sessão** · feature
+- 2026-12-11 02:40 Â· iniciando: **Preload do wasm ao focar o editor** · performance
+- 2026-12-11 02:42 Â· tarefa encerrada em 2,5 min: **Preload do wasm ao focar o editor** · performance
+- 2026-12-11 02:42 Â· iniciando: **CSP e auditoria de dependências no CI** · segurança
+- 2026-12-11 02:45 Â· tarefa encerrada em 2,4 min: **CSP e auditoria de dependências no CI** · segurança
+- 2026-12-11 02:45 Â· iniciando: **Documentação: CONTRIBUTING e README atualizado** · docs
+- 2026-12-11 03:30 Â· timeout de 45 min: **Documentação: CONTRIBUTING e README atualizado** · docs
+- 2026-12-11 03:30 Â· tarefa encerrada em 45 min: **Documentação: CONTRIBUTING e README atualizado** · docs
+- 2026-12-11 03:30 Â· nenhuma tarefa pendente, encerrando
+- 2026-12-11 03:30 Â· engineering loop encerrado
