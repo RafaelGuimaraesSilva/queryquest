@@ -18,6 +18,7 @@ import { JourneySidebar } from './components/JourneySidebar'
 import { Onboarding } from './components/Onboarding'
 import { MascotPanel, type MascotMood, type MascotReaction, type ReactionType } from './components/Mascot'
 import { ResultTable } from './components/ResultTable'
+import { RushBanner } from './components/RushBanner'
 import { SchemaPanel } from './components/SchemaPanel'
 import { SpeedrunTimer } from './components/SpeedrunTimer'
 import { SpellBar } from './components/SpellBar'
@@ -27,6 +28,17 @@ import { CHALLENGES, detectKeywords, detectReactions } from './lib/challenges'
 import { evaluateClauses } from './lib/clauses'
 import { runQuery, type QueryResult } from './lib/db'
 import { relicBonuses } from './lib/relics'
+import {
+  initialRush,
+  isBetterRushRecord,
+  loadRushRecord,
+  registerRushVictory,
+  rushElapsed,
+  saveRushRecord,
+  startRush as startRushState,
+  stopRush,
+  type RushState,
+} from './lib/rush'
 import { isMuted, playSound, setMuted as setSoundMuted } from './lib/sound'
 import { formatTime } from './lib/speedrun'
 import { compareResults } from './lib/validate'
@@ -92,6 +104,11 @@ export default function App() {
   const [reaction, setReaction] = useState<MascotReaction | null>(null)
   const previousReactions = useRef<Set<string>>(new Set())
 
+  const [rush, setRush] = useState<RushState>(initialRush)
+  const [rushElapsedMs, setRushElapsedMs] = useState(0)
+  const [rushRecord, setRushRecord] = useState<number | null>(() => loadRushRecord())
+  const rushTimeout = useRef<number | null>(null)
+
   const boss = bossForChallenge(challenge.id)
   const battleApi = useBattle(boss, relicBonuses(level))
   const { battle, damageEvents, lastChecks, bossState } = battleApi
@@ -133,6 +150,14 @@ export default function App() {
     setQuery(value)
     if (feedback) setFeedback(null)
   }
+
+  useEffect(() => {
+    if (!rush.active) return
+    const id = window.setInterval(() => {
+      setRushElapsedMs(rushElapsed(rush, performance.now()))
+    }, 100)
+    return () => window.clearInterval(id)
+  }, [rush])
 
   useEffect(() => {
     localStorage.setItem(SPEEDRUN_KEY, JSON.stringify(records))
@@ -193,6 +218,25 @@ export default function App() {
     selectChallenge(0)
   }
 
+  function clearRushTimeout() {
+    if (rushTimeout.current !== null) {
+      window.clearTimeout(rushTimeout.current)
+      rushTimeout.current = null
+    }
+  }
+
+  function beginRush() {
+    clearRushTimeout()
+    selectChallenge(0)
+    setRush(startRushState(performance.now()))
+    setRushElapsedMs(0)
+  }
+
+  function abortRush() {
+    clearRushTimeout()
+    setRush((current) => stopRush(current))
+  }
+
   async function execute() {
     if (running || battle.status !== 'fighting') return
     setRunning(true)
@@ -215,7 +259,8 @@ export default function App() {
       setRunId((n) => n + 1)
 
       const evaluation = evaluateClauses(query, challenge.solution)
-      battleApi.resolve(evaluation, verdict.ok, boss)
+      const status = battleApi.resolve(evaluation, verdict.ok, boss)
+      if (rush.active && status === 'defeat') abortRush()
 
       if (verdict.ok) {
         const firstTime = complete(challenge.id, challenge.xp)
@@ -251,6 +296,29 @@ export default function App() {
               ? `Feitiço perfeito! +${challenge.xp} XP`
               : 'Feitiço perfeito! Você já dominou este desafio.') + timeText,
         })
+
+        if (rush.active) {
+          const outcome = registerRushVictory(rush, CHALLENGES.length)
+          setRush(outcome.state)
+          if (outcome.finished) {
+            const finalMs = rushElapsed(rush, performance.now())
+            setRushElapsedMs(finalMs)
+            if (isBetterRushRecord(finalMs, rushRecord)) {
+              setRushRecord(finalMs)
+              saveRushRecord(finalMs)
+            }
+            setFeedback({
+              kind: 'success',
+              id: Date.now(),
+              text: `BOSS RUSH COMPLETO em ${formatTime(finalMs)}!`,
+            })
+          } else {
+            rushTimeout.current = window.setTimeout(
+              () => selectChallenge(index + 1),
+              1600,
+            )
+          }
+        }
       } else {
         playSound('error')
         setAttempts((n) => n + 1)
@@ -261,7 +329,8 @@ export default function App() {
       setResult(null)
       playSound('error')
       setAttempts((n) => n + 1)
-      battleApi.fail(boss)
+      const status = battleApi.fail(boss)
+      if (rush.active && status === 'defeat') abortRush()
       setFeedback({
         kind: 'error',
         id: Date.now(),
@@ -359,6 +428,15 @@ export default function App() {
 
           <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_290px]">
             <div className="min-w-0 space-y-3">
+              <RushBanner
+                rush={rush}
+                elapsedMs={rushElapsedMs}
+                recordMs={rushRecord}
+                total={CHALLENGES.length}
+                onStart={beginRush}
+                onAbort={abortRush}
+              />
+
               <BossArena
                 boss={boss}
                 battle={battle}

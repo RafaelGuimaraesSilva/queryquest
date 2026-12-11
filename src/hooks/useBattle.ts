@@ -20,9 +20,13 @@ export interface UseBattle {
   lastChecks: ClauseCheck[]
   bossState: BossVisualState
   /** aplica um turno a partir da avaliação das cláusulas */
-  resolve: (evaluation: ClauseEvaluation, correct: boolean, boss: Boss) => void
+  resolve: (
+    evaluation: ClauseEvaluation,
+    correct: boolean,
+    boss: Boss,
+  ) => BattleState['status']
   /** turno de erro de sintaxe (dano crítico) */
-  fail: (boss: Boss) => void
+  fail: (boss: Boss) => BattleState['status']
   /** gasta HP por uma dica; devolve false se não deu */
   hint: () => boolean
   /** reinicia a luta com o boss cheio */
@@ -63,6 +67,7 @@ export function useBattle(
     setDamageEvents(turn.events)
     setLastChecks(evaluation.checks)
     animate(turn)
+    return turn.state.status
   }
 
   function fail(currentBoss: Boss) {
@@ -71,6 +76,7 @@ export function useBattle(
     setDamageEvents(turn.events)
     setLastChecks([])
     animate(turn)
+    return turn.state.status
   }
 
   function hint(): boolean {
