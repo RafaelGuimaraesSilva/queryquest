@@ -1,47 +1,42 @@
 import {
   Check,
   ChevronRight,
+  Eye,
   Lightbulb,
-  Lock,
-  Map,
   Play,
   RotateCcw,
   Star,
-  Swords,
   Terminal,
-  Trophy,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { CodeEditor } from './components/CodeEditor'
-import { Confetti } from './components/Confetti'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { BossArena } from './components/BossArena'
-import type { BossVisualState } from './components/BossSprite'
+import { Confetti } from './components/Confetti'
 import { Feedback, type FeedbackState } from './components/Feedback'
+import { Header } from './components/Header'
 import { JoinScene } from './components/JoinScene'
+import { JourneySidebar } from './components/JourneySidebar'
 import { MascotPanel, type MascotMood, type MascotReaction, type ReactionType } from './components/Mascot'
 import { ResultTable } from './components/ResultTable'
 import { SchemaPanel } from './components/SchemaPanel'
-import { SoundToggle } from './components/SoundToggle'
 import { SpeedrunTimer } from './components/SpeedrunTimer'
 import { SpellBar } from './components/SpellBar'
-import {
-  HINT_COST,
-  createBattle,
-  resolveSyntaxError,
-  resolveTurn,
-  spendHint,
-  type BattleState,
-  type DamageEvent,
-} from './lib/battle'
+import { HINT_COST } from './lib/battle'
 import { bossForChallenge } from './lib/bosses'
-import { CHALLENGES, CATEGORIES, detectKeywords, detectReactions } from './lib/challenges'
-import { evaluateClauses, type ClauseCheck } from './lib/clauses'
+import { CHALLENGES, detectKeywords, detectReactions } from './lib/challenges'
+import { evaluateClauses } from './lib/clauses'
 import { runQuery, type QueryResult } from './lib/db'
-import { XP_PER_LEVEL } from './lib/progress'
 import { isMuted, playSound, setMuted as setSoundMuted } from './lib/sound'
 import { formatTime } from './lib/speedrun'
 import { compareResults } from './lib/validate'
+import { useBattle } from './hooks/useBattle'
 import { useProgress } from './hooks/useProgress'
+
+// CodeMirror é pesado: só carrega quando o editor aparece.
+const CodeEditor = lazy(() =>
+  import('./components/CodeEditor').then((module) => ({
+    default: module.CodeEditor,
+  })),
+)
 
 const SPEEDRUN_KEY = 'queryquest:speedrun:v1'
 
@@ -70,7 +65,7 @@ function loadRecords(): Records {
 }
 
 export default function App() {
-  const { progress, level, levelProgress, complete } = useProgress()
+  const { progress, level, levelProgress, complete, reset } = useProgress()
   const [records, setRecords] = useState<Records>(loadRecords)
   const [muted, setMutedState] = useState(isMuted)
   const [index, setIndex] = useState(0)
@@ -89,18 +84,15 @@ export default function App() {
   const [shake, setShake] = useState(false)
   const [burst, setBurst] = useState(0)
   const [running, setRunning] = useState(false)
+  const [attempts, setAttempts] = useState(0)
   const [showHint, setShowHint] = useState(false)
   const [xpGain, setXpGain] = useState<{ amount: number; id: number } | null>(null)
   const [reaction, setReaction] = useState<MascotReaction | null>(null)
   const previousReactions = useRef<Set<string>>(new Set())
 
   const boss = bossForChallenge(challenge.id)
-  const [battle, setBattle] = useState<BattleState>(() =>
-    createBattle(bossForChallenge(CHALLENGES[0].id)),
-  )
-  const [damageEvents, setDamageEvents] = useState<DamageEvent[]>([])
-  const [lastChecks, setLastChecks] = useState<ClauseCheck[]>([])
-  const [bossState, setBossState] = useState<BossVisualState>('idle')
+  const battleApi = useBattle(boss)
+  const { battle, damageEvents, lastChecks, bossState } = battleApi
 
   const keywords = useMemo(() => detectKeywords(query), [query])
   const reactions = useMemo(() => detectReactions(query), [query])
@@ -160,10 +152,8 @@ export default function App() {
     setResult(null)
     setFeedback(null)
     setShowHint(false)
-    setBattle(createBattle(bossForChallenge(CHALLENGES[nextIndex].id)))
-    setDamageEvents([])
-    setLastChecks([])
-    setBossState('idle')
+    battleApi.reset(bossForChallenge(CHALLENGES[nextIndex].id))
+    setAttempts(0)
     timerStart.current = null
     timingRef.current = false
     setTiming(false)
@@ -188,30 +178,17 @@ export default function App() {
       setShowHint(false)
       return
     }
-    if (battle.status !== 'fighting') return
-    const next = spendHint(battle)
-    if (!next) return
-    setBattle(next)
-    setShowHint(true)
+    if (battleApi.hint()) setShowHint(true)
   }
 
   function retryBattle() {
-    setBattle(createBattle(boss))
-    setDamageEvents([])
-    setLastChecks([])
-    setBossState('idle')
+    battleApi.retry(boss)
     setFeedback(null)
   }
 
-  function animateBoss(turn: { state: BattleState; events: DamageEvent[] }) {
-    if (turn.state.status === 'victory') {
-      setBossState('dead')
-      return
-    }
-    const bossWasHit = turn.events.some((event) => event.target === 'boss')
-    const playerWasHit = turn.events.some((event) => event.target === 'player')
-    setBossState(bossWasHit ? 'hit' : playerWasHit ? 'attack' : 'idle')
-    window.setTimeout(() => setBossState('idle'), 700)
+  function handleReset() {
+    reset()
+    selectChallenge(0)
   }
 
   async function execute() {
@@ -236,11 +213,7 @@ export default function App() {
       setRunId((n) => n + 1)
 
       const evaluation = evaluateClauses(query, challenge.solution)
-      const turn = resolveTurn(battle, evaluation, verdict.ok, boss)
-      setBattle(turn.state)
-      setDamageEvents(turn.events)
-      setLastChecks(evaluation.checks)
-      animateBoss(turn)
+      battleApi.resolve(evaluation, verdict.ok, boss)
 
       if (verdict.ok) {
         const firstTime = complete(challenge.id, challenge.xp)
@@ -278,17 +251,15 @@ export default function App() {
         })
       } else {
         playSound('error')
+        setAttempts((n) => n + 1)
         setFeedback({ kind: 'error', id: Date.now(), text: verdict.message })
         triggerShake()
       }
     } catch (error) {
       setResult(null)
       playSound('error')
-      const turn = resolveSyntaxError(battle, boss)
-      setBattle(turn.state)
-      setDamageEvents(turn.events)
-      setLastChecks([])
-      animateBoss(turn)
+      setAttempts((n) => n + 1)
+      battleApi.fail(boss)
       setFeedback({
         kind: 'error',
         id: Date.now(),
@@ -322,138 +293,22 @@ export default function App() {
       >
         Pular para o editor de query
       </a>
-      <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
-          <span className="font-display text-2xl leading-none tracking-tight text-ink">
-            Query<span className="text-gold">Quest</span>
-          </span>
-          <span className="hidden items-center gap-1 font-display text-[10px] tracking-wider text-muted sm:flex">
-            <Swords className="size-3 text-gold" aria-hidden /> APRENDA SQL JOGANDO
-          </span>
-          <div className="ml-auto flex items-center gap-3">
-            <div className="relative">
-              <span className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1 font-display text-xs text-gold">
-                Nv. {level}
-              </span>
-              {xpGain && (
-                <span
-                  key={xpGain.id}
-                  className="qq-float-up absolute -top-7 right-0 whitespace-nowrap font-display text-xs text-neon"
-                >
-                  +{xpGain.amount} XP
-                </span>
-              )}
-            </div>
-            <div className="h-2 w-24 overflow-hidden rounded-full bg-panel-2 sm:w-40">
-              <div
-                className="qq-xp-fill qq-xp-stripes h-full w-full rounded-full"
-                style={{ transform: `scaleX(${levelProgress})` }}
-                role="progressbar"
-                aria-label={`Progresso de XP no nível ${level}`}
-                aria-valuemin={0}
-                aria-valuemax={XP_PER_LEVEL}
-                aria-valuenow={progress.xp % XP_PER_LEVEL}
-                aria-valuetext={`${progress.xp % XP_PER_LEVEL} de ${XP_PER_LEVEL} XP para o próximo nível`}
-              />
-            </div>
-            <span className="font-mono text-[11px] text-muted">
-              {progress.xp} XP
-            </span>
-            <SoundToggle muted={muted} onToggle={toggleMute} />
-          </div>
-        </div>
-      </header>
+      <Header
+        level={level}
+        levelProgress={levelProgress}
+        xp={progress.xp}
+        xpGain={xpGain}
+        muted={muted}
+        onToggleMute={toggleMute}
+      />
 
       <main className="mx-auto grid max-w-7xl gap-4 px-4 py-5 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-16 lg:self-start">
-          <div className="rounded-2xl border border-line bg-panel/60 p-3">
-            <div className="qq-plaque mb-2 px-1">
-              <Map className="size-3.5" aria-hidden /> MAPA DA JORNADA
-            </div>
-            <div className="space-y-3" aria-label="Desafios da jornada">
-              {CATEGORIES.map((category) => {
-                const entries = CHALLENGES.map((item, i) => ({ item, i })).filter(
-                  ({ item }) => item.category === category.id,
-                )
-                if (entries.length === 0) return null
-                const completedInCategory = entries.filter(({ item }) =>
-                  progress.completed.includes(item.id),
-                ).length
-                return (
-                  <div key={category.id}>
-                    <div className="mb-1 flex items-baseline justify-between gap-2 px-1">
-                      <span className="font-display text-[10px] tracking-wider text-gold">
-                        {category.name}
-                      </span>
-                      <span className="truncate text-[9px] text-muted/70">
-                        {completedInCategory}/{entries.length} · {category.subtitle}
-                      </span>
-                    </div>
-                    <ol className="relative space-y-1 before:absolute before:bottom-2 before:left-[21px] before:top-2 before:w-px before:bg-line/60">
-                      {entries.map(({ item, i }) => {
-                        const done = progress.completed.includes(item.id)
-                        const unlocked =
-                          i === 0 || progress.completed.includes(CHALLENGES[i - 1].id)
-                        const current = i === index
-                        return (
-                          <li key={item.id}>
-                            <button
-                              type="button"
-                              onClick={() => unlocked && selectChallenge(i)}
-                              disabled={!unlocked}
-                              aria-current={current ? 'step' : undefined}
-                              aria-label={`Desafio ${item.id}: ${item.title}${
-                                done ? ', dominado' : !unlocked ? ', bloqueado' : ''
-                              }${current ? ', desafio atual' : ''}`}
-                              className={`flex w-full items-center gap-2 rounded-lg border px-2 py-2 text-left text-xs transition-colors duration-150 ${
-                                current
-                                  ? 'border-neon/50 bg-neon/5 text-ink'
-                                  : unlocked
-                                    ? 'border-transparent text-muted hover:border-line hover:bg-panel-2/60'
-                                    : 'cursor-not-allowed border-transparent text-muted/40'
-                              }`}
-                            >
-                              <span
-                                className={`relative z-10 flex size-6 shrink-0 items-center justify-center rounded-md border bg-panel font-mono text-[10px] ${
-                                  done
-                                    ? 'border-neon/50 text-neon'
-                                    : current
-                                      ? 'border-neon/50 text-neon'
-                                      : 'border-line text-muted/60'
-                                }`}
-                              >
-                                {done ? (
-                                  <Check className="size-3.5" aria-hidden />
-                                ) : unlocked ? (
-                                  item.id
-                                ) : (
-                                  <Lock className="size-3" aria-hidden />
-                                )}
-                              </span>
-                              <span className="min-w-0 flex-1 truncate">
-                                {item.title}
-                              </span>
-                              {current && (
-                                <ChevronRight
-                                  className="size-3.5 shrink-0 text-neon"
-                                  aria-hidden
-                                />
-                              )}
-                            </button>
-                          </li>
-                        )
-                      })}
-                    </ol>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-panel/60 p-3 text-[11px] text-muted">
-            <Trophy className="size-4 text-gold" aria-hidden />
-            {progress.completed.length}/{CHALLENGES.length} desafios dominados
-          </div>
-        </aside>
+        <JourneySidebar
+          progress={progress}
+          index={index}
+          onSelect={selectChallenge}
+          onReset={handleReset}
+        />
 
         <section className="relative min-w-0">
           <Confetti burstId={burst} />
@@ -544,7 +399,17 @@ export default function App() {
                 <SpellBar active={keywords} />
 
                 <div id="editor" tabIndex={-1} className="mt-2 rounded-xl">
-                  <CodeEditor value={query} onChange={handleQueryChange} shake={shake} />
+                  <Suspense
+                    fallback={
+                      <div className="h-[170px] animate-pulse rounded-xl border border-line bg-[#0e0c1f]" />
+                    }
+                  >
+                    <CodeEditor
+                      value={query}
+                      onChange={handleQueryChange}
+                      shake={shake}
+                    />
+                  </Suspense>
                 </div>
 
                 <div className="mt-2 flex items-center justify-between gap-2">
@@ -578,6 +443,20 @@ export default function App() {
               </div>
 
               <Feedback feedback={feedback} />
+
+              {attempts >= 3 && !progress.completed.includes(challenge.id) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery(challenge.solution)
+                    setFeedback(null)
+                  }}
+                  className="qq-btn flex items-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 font-display text-xs text-muted hover:text-ink"
+                >
+                  <Eye className="size-3.5" aria-hidden />
+                  REVELAR SOLUÇÃO ({attempts} TENTATIVAS)
+                </button>
+              )}
 
               {feedback?.kind === 'success' && index < CHALLENGES.length - 1 && (
                 <button

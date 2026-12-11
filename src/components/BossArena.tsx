@@ -36,6 +36,7 @@ export function BossArena({
 }: Props) {
   const bossEvents = events.filter((event) => event.target === 'boss')
   const playerEvents = events.filter((event) => event.target === 'player')
+  const mismatches = checks.filter((check) => check.status !== 'hit')
   const style = { '--boss-accent': boss.accent } as CSSProperties
 
   return (
@@ -126,6 +127,31 @@ export function BossArena({
             </span>
           ))}
         </div>
+      )}
+
+      {mismatches.length > 0 && (
+        <ul className="mt-2 space-y-1" aria-label="Detalhes das cláusulas">
+          {mismatches.slice(0, 4).map((check, i) => (
+            <li
+              key={`${check.type}-detail-${i}`}
+              className="rounded border border-line/70 bg-panel-2/40 px-2 py-1 font-mono text-[9px] leading-relaxed"
+            >
+              <span className={check.status === 'missing' ? 'text-muted' : 'text-rose'}>
+                {check.type}
+              </span>
+              <span className="text-muted"> esperado: </span>
+              <span className="break-all text-neon/80">{check.expected}</span>
+              {check.actual ? (
+                <>
+                  <span className="text-muted"> · você: </span>
+                  <span className="break-all text-rose/90">{check.actual}</span>
+                </>
+              ) : (
+                <span className="text-muted"> · não encontrado</span>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
 
       {battle.status !== 'fighting' && (

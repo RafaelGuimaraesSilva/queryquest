@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { createBattle } from '../lib/battle'
+import { bossForChallenge } from '../lib/bosses'
+import type { ClauseCheck } from '../lib/clauses'
+import { BossArena } from './BossArena'
+
+afterEach(cleanup)
+
+const boss = bossForChallenge(2)
+const baseProps = {
+  boss,
+  battle: createBattle(boss),
+  events: [],
+  checks: [] as ClauseCheck[],
+  bossState: 'idle' as const,
+  onRetry: () => {},
+}
+
+describe('BossArena', () => {
+  it('mostra o nome do boss e o HP cheio', () => {
+    render(<BossArena {...baseProps} />)
+
+    expect(screen.getByText(boss.name)).toBeTruthy()
+    expect(screen.getAllByText(`${boss.hp}/${boss.hp}`).length).toBeGreaterThan(0)
+  })
+
+  it('mostra o diff das cláusulas erradas e faltando', () => {
+    const checks: ClauseCheck[] = [
+      {
+        type: 'WHERE',
+        status: 'wrong',
+        expected: 'level >= 5',
+        actual: 'level >= 2',
+      },
+      { type: 'LIMIT', status: 'missing', expected: '3', actual: null },
+    ]
+    render(<BossArena {...baseProps} checks={checks} />)
+
+    expect(screen.getByText('level >= 5')).toBeTruthy()
+    expect(screen.getByText('level >= 2')).toBeTruthy()
+    expect(screen.getByText(/não encontrado/)).toBeTruthy()
+  })
+
+  it('mostra a vitória com opção de lutar de novo', () => {
+    render(
+      <BossArena
+        {...baseProps}
+        battle={{ ...createBattle(boss), bossHp: 0, status: 'victory' }}
+        bossState="dead"
+      />,
+    )
+
+    expect(screen.getByText(/VITÓRIA/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /lutar de novo/i })).toBeTruthy()
+  })
+
+  it('mostra a derrota com opção de renascer', () => {
+    render(
+      <BossArena
+        {...baseProps}
+        battle={{ ...createBattle(boss), playerHp: 0, status: 'defeat' }}
+      />,
+    )
+
+    expect(screen.getByText(/VOCÊ CAIU/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /renascer/i })).toBeTruthy()
+  })
+})

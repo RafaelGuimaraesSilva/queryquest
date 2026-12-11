@@ -68,3 +68,10 @@ export function completeChallenge(progress: Progress, id: number, xp: number): P
   if (progress.completed.includes(id)) return progress
   return { xp: progress.xp + xp, completed: [...progress.completed, id] }
 }
+
+/** Zera a jornada e persiste o novo estado. */
+export function resetProgress(storage: Storage | null = getStorage()): Progress {
+  const fresh: Progress = { xp: 0, completed: [] }
+  saveProgress(fresh, storage)
+  return fresh
+}

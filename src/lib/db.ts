@@ -1,4 +1,4 @@
-import initSqlJs, { type Database } from 'sql.js'
+import type { Database } from 'sql.js'
 
 let dbPromise: Promise<Database> | null = null
 
@@ -72,18 +72,18 @@ export interface QueryResult {
 
 export function getDb(): Promise<Database> {
   if (!dbPromise) {
-    dbPromise = resolveWasmUrl()
-      .then((wasmUrl) =>
-        initSqlJs({
-          locateFile: (file) => wasmUrl ?? `node_modules/sql.js/dist/${file}`,
-        }),
-      )
-      .then((SQL) => {
-        const db = new SQL.Database()
-        db.run(SCHEMA)
-        db.run(SEED)
-        return db
+    dbPromise = (async () => {
+      const wasmUrl = await resolveWasmUrl()
+      // import dinâmico: o sql.js (e o wasm) só carrega na primeira conjuração
+      const { default: initSqlJs } = await import('sql.js')
+      const SQL = await initSqlJs({
+        locateFile: (file) => wasmUrl ?? `node_modules/sql.js/dist/${file}`,
       })
+      const db = new SQL.Database()
+      db.run(SCHEMA)
+      db.run(SEED)
+      return db
+    })()
   }
   return dbPromise
 }

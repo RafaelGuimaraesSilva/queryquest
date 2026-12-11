@@ -5,6 +5,7 @@ import {
   levelFromXp,
   loadProgress,
   progressWithinLevel,
+  resetProgress,
   saveProgress,
   type Progress,
 } from '../lib/progress'
@@ -15,6 +16,7 @@ export interface UseProgress {
   levelProgress: number
   isCompleted: (id: number) => boolean
   complete: (id: number, xp: number) => boolean
+  reset: () => void
 }
 
 export function useProgress(): UseProgress {
@@ -41,5 +43,6 @@ export function useProgress(): UseProgress {
     levelProgress: progressWithinLevel(progress.xp),
     isCompleted,
     complete,
+    reset: () => setProgress(resetProgress()),
   }
 }
