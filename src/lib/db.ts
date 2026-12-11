@@ -83,9 +83,23 @@ export function getDb(): Promise<Database> {
       db.run(SCHEMA)
       db.run(SEED)
       return db
-    })()
+    })().catch((error) => {
+      // se o carregamento falhar (sem wasm, rede), a próxima tentativa recomeça
+      dbPromise = null
+      throw error
+    })
   }
   return dbPromise
+}
+
+/** Pré-carrega o sql.js + wasm ao focar o editor, tirando o custo da primeira conjuração.
+ *  Falhas são ignoradas: a conjuração real mostra o erro para o jogador. */
+export async function preloadDb(): Promise<void> {
+  try {
+    await getDb()
+  } catch {
+    // sem suporte a wasm ou falha de rede: nada a fazer aqui
+  }
 }
 
 /** Executa a query do jogador e devolve colunas + linhas. Lança erro com a mensagem do SQLite. */
