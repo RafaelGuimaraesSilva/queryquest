@@ -1,5 +1,29 @@
 import { describe, expect, it } from 'vitest'
-import { detectReactions } from './challenges'
+import { CATEGORIES, CHALLENGES, detectReactions } from './challenges'
+
+describe('catálogo de desafios', () => {
+  it('tem ids únicos, campos obrigatórios e categoria válida', () => {
+    const ids = new Set<number>()
+    for (const challenge of CHALLENGES) {
+      expect(ids.has(challenge.id)).toBe(false)
+      ids.add(challenge.id)
+      expect(challenge.title.length).toBeGreaterThan(0)
+      expect(challenge.solution.length).toBeGreaterThan(0)
+      expect(challenge.starter.length).toBeGreaterThan(0)
+      expect(CATEGORIES.some((category) => category.id === challenge.category)).toBe(
+        true,
+      )
+    }
+  })
+
+  it('tem pelo menos um desafio em cada nível', () => {
+    for (const category of CATEGORIES) {
+      expect(CHALLENGES.some((challenge) => challenge.category === category.id)).toBe(
+        true,
+      )
+    }
+  })
+})
 
 describe('detectReactions', () => {
   it('detecta as runas básicas', () => {
