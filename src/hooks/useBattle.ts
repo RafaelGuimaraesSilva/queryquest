@@ -10,6 +10,9 @@ import {
 } from '../lib/battle'
 import type { Boss } from '../lib/bosses'
 import type { ClauseCheck, ClauseEvaluation } from '../lib/clauses'
+import type { RelicBonuses } from '../lib/relics'
+
+const NO_BONUSES: RelicBonuses = { hpBonus: 0, hitBonus: 0 }
 
 export interface UseBattle {
   battle: BattleState
@@ -28,8 +31,13 @@ export interface UseBattle {
   reset: (boss: Boss) => void
 }
 
-export function useBattle(boss: Boss): UseBattle {
-  const [battle, setBattle] = useState<BattleState>(() => createBattle(boss))
+export function useBattle(
+  boss: Boss,
+  bonuses: RelicBonuses = NO_BONUSES,
+): UseBattle {
+  const [battle, setBattle] = useState<BattleState>(() =>
+    createBattle(boss, bonuses.hpBonus),
+  )
   const [damageEvents, setDamageEvents] = useState<DamageEvent[]>([])
   const [lastChecks, setLastChecks] = useState<ClauseCheck[]>([])
   const [bossState, setBossState] = useState<BossVisualState>('idle')
@@ -50,7 +58,7 @@ export function useBattle(boss: Boss): UseBattle {
     correct: boolean,
     currentBoss: Boss,
   ) {
-    const turn = resolveTurn(battle, evaluation, correct, currentBoss)
+    const turn = resolveTurn(battle, evaluation, correct, currentBoss, bonuses.hitBonus)
     setBattle(turn.state)
     setDamageEvents(turn.events)
     setLastChecks(evaluation.checks)
@@ -73,7 +81,7 @@ export function useBattle(boss: Boss): UseBattle {
   }
 
   function retry(currentBoss: Boss) {
-    setBattle(createBattle(currentBoss))
+    setBattle(createBattle(currentBoss, bonuses.hpBonus))
     setDamageEvents([])
     setLastChecks([])
     setBossState('idle')

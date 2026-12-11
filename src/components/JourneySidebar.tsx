@@ -1,7 +1,8 @@
-import { Check, ChevronRight, Lock, Map, RotateCcw, Star, Trophy } from 'lucide-react'
+import { Check, ChevronRight, Gem, Lock, Map, RotateCcw, Star, Trophy } from 'lucide-react'
 import { ACHIEVEMENTS } from '../lib/achievements'
 import { CATEGORIES, CHALLENGES } from '../lib/challenges'
-import type { Progress } from '../lib/progress'
+import { levelFromXp, type Progress } from '../lib/progress'
+import { RELICS, activeRelics } from '../lib/relics'
 
 interface Props {
   progress: Progress
@@ -11,6 +12,8 @@ interface Props {
 }
 
 export function JourneySidebar({ progress, index, onSelect, onReset }: Props) {
+  const level = levelFromXp(progress.xp)
+  const active = activeRelics(level)
   return (
     <aside className="lg:sticky lg:top-16 lg:self-start">
       <div className="rounded-2xl border border-line bg-panel/60 p-3">
@@ -149,6 +152,47 @@ export function JourneySidebar({ progress, index, onSelect, onReset }: Props) {
           })}
         </ul>
       </div>
+
+      <details className="mt-3 rounded-2xl border border-line bg-panel/60 p-3">
+        <summary className="qq-plaque cursor-pointer list-none">
+          <Gem className="size-3.5" aria-hidden /> RELÍQUIAS ({active.length}/{RELICS.length})
+        </summary>
+        <ul className="mt-2 space-y-1.5">
+          {RELICS.map((relic) => {
+            const unlocked = level >= relic.minLevel
+            return (
+              <li
+                key={relic.id}
+                className={`flex items-start gap-2 text-[10px] ${
+                  unlocked ? 'text-ink' : 'text-muted/40'
+                }`}
+              >
+                <span
+                  className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border ${
+                    unlocked
+                      ? 'border-gold/50 bg-gold/10 text-gold'
+                      : 'border-line text-muted/50'
+                  }`}
+                >
+                  {unlocked ? (
+                    <Gem className="size-2.5" aria-hidden />
+                  ) : (
+                    <Lock className="size-2.5" aria-hidden />
+                  )}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate">{relic.name}</span>
+                  <span className="block truncate text-[9px] text-muted/60">
+                    {unlocked
+                      ? relic.description
+                      : `Nv. ${relic.minLevel} · ${relic.description}`}
+                  </span>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </details>
     </aside>
   )
 }

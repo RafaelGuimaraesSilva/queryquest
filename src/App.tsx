@@ -15,6 +15,7 @@ import { Feedback, type FeedbackState } from './components/Feedback'
 import { Header } from './components/Header'
 import { JoinScene } from './components/JoinScene'
 import { JourneySidebar } from './components/JourneySidebar'
+import { Onboarding } from './components/Onboarding'
 import { MascotPanel, type MascotMood, type MascotReaction, type ReactionType } from './components/Mascot'
 import { ResultTable } from './components/ResultTable'
 import { SchemaPanel } from './components/SchemaPanel'
@@ -25,6 +26,7 @@ import { bossForChallenge } from './lib/bosses'
 import { CHALLENGES, detectKeywords, detectReactions } from './lib/challenges'
 import { evaluateClauses } from './lib/clauses'
 import { runQuery, type QueryResult } from './lib/db'
+import { relicBonuses } from './lib/relics'
 import { isMuted, playSound, setMuted as setSoundMuted } from './lib/sound'
 import { formatTime } from './lib/speedrun'
 import { compareResults } from './lib/validate'
@@ -91,7 +93,7 @@ export default function App() {
   const previousReactions = useRef<Set<string>>(new Set())
 
   const boss = bossForChallenge(challenge.id)
-  const battleApi = useBattle(boss)
+  const battleApi = useBattle(boss, relicBonuses(level))
   const { battle, damageEvents, lastChecks, bossState } = battleApi
 
   const keywords = useMemo(() => detectKeywords(query), [query])
@@ -312,6 +314,8 @@ export default function App() {
 
         <section className="relative min-w-0">
           <Confetti burstId={burst} />
+
+          <Onboarding />
 
           <article className="qq-frame relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-2">

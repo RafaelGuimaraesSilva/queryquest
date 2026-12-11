@@ -38,12 +38,13 @@ export interface TurnResult {
   events: DamageEvent[]
 }
 
-export function createBattle(boss: Boss): BattleState {
+export function createBattle(boss: Boss, hpBonus = 0): BattleState {
+  const maxHp = PLAYER_MAX_HP + hpBonus
   return {
     bossHp: boss.hp,
     bossMaxHp: boss.hp,
-    playerHp: PLAYER_MAX_HP,
-    playerMaxHp: PLAYER_MAX_HP,
+    playerHp: maxHp,
+    playerMaxHp: maxHp,
     combo: 0,
     status: 'fighting',
   }
@@ -54,6 +55,7 @@ export function resolveTurn(
   evaluation: ClauseEvaluation,
   correct: boolean,
   boss: Boss,
+  hitBonus = 0,
 ): TurnResult {
   if (state.status !== 'fighting') return { state, events: [] }
 
@@ -67,7 +69,7 @@ export function resolveTurn(
     if (check.status === 'hit') {
       combo += 1
       const bonus = Math.min((combo - 1) * COMBO_BONUS, MAX_COMBO_BONUS)
-      const amount = HIT_DAMAGE + bonus
+      const amount = HIT_DAMAGE + bonus + hitBonus
       bossHp -= amount
       events.push({
         id: `boss-${eventIndex++}`,
