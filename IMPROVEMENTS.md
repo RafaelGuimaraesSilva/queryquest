@@ -40,7 +40,7 @@ nunca dar push.
   - Faça: quando o evento do turno for `finisher`, dispare no boss um flash branco + shake mais forte (ex.: classe CSS `qq-boss--finisher` com keyframes próprios, respeitando prefers-reduced-motion) e mostre um texto "GOLPE FINAL" grande sobre a arena. Quando o jogador acertar cláusulas, mostre uma partícula/faísca dourada voando em direção ao boss (CSS puro, uma por evento de hit, sem canvas).
   - Aceite: lint/build/test verdes e nenhum layout shift.
 
-- [ ] **Parser de cláusulas: UNION e CTE** · parser
+- [x] **Parser de cláusulas: UNION e CTE** · parser
   - Contexto: `src/lib/clauses.ts` quebra a query em cláusulas de nível superior (ignora parênteses) e é coberto por `clauses.test.ts`. Hoje um `WITH ... AS (...) SELECT ...` trata o SELECT da CTE como se fosse o principal, e `UNION` não é reconhecido.
   - Faça: (1) `UNION [ALL]` passa a ser um tipo de cláusula próprio e separa as duas partes; (2) em queries com `WITH`, ignore as CTEs do bloco principal e avalie só o SELECT final; se não der para distinguir, trate a query inteira como antes (fallback). Adicione testes cobrindo `WITH ... SELECT ...`, `SELECT ... UNION SELECT ...` e o caso simples que já passava.
   - Aceite: `npm test` verde e os 18 desafios continuam validando.
