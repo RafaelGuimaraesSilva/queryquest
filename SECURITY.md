@@ -72,12 +72,21 @@ navegador/versão e impacto observado.
   HTML cru.
 - **`localStorage` defensivo**: leitura do progresso em `try/catch` com validação de
   tipo; valor corrompido reinicia o progresso em vez de quebrar a app.
+- **CSP restritiva**: `index.html` declara uma `Content-Security-Policy` via
+  `<meta>` com `default-src 'self'`, `object-src 'none'` e `base-uri 'self'`. O
+  único relaxamento de script é `'wasm-unsafe-eval'`, exigido para instanciar o
+  WebAssembly do `sql.js`; **não** há `unsafe-eval`. Estilos inline são liberados
+  (`style-src 'unsafe-inline'`) porque o CodeMirror aplica estilos dinâmicos; o
+  wasm é buscado do próprio domínio (`connect-src 'self'`).
 - **Dependências auditadas**: `npm audit` sem vulnerabilidades conhecidas e
   `package-lock.json` versionado; assets com hash gerados pelo Vite.
 - **Superfície reduzida**: assets não usados removidos do diretório `public/`.
 
 ## 🧪 Auditoria
 
+- **2026-12-11** — CSP adicionada ao `index.html` e validada com os 7 cenários E2E
+  (rodando contra o dev server, com a política ativa). `npm audit --audit-level=high`
+  passou a rodar no CI. `npm audit`: **0 vulnerabilidades**.
 - **2026-12-07** — `npm audit`: **0 vulnerabilidades** (0 low, 0 moderate, 0 high,
   0 critical; ~196 dependências no total). `npm outdated` sem pacotes desatualizados,
   então nada precisou ser atualizado.
@@ -86,12 +95,11 @@ navegador/versão e impacto observado.
 
 ## 🔭 Riscos residuais e recomendações
 
-- **CSP**: a hospedagem estática não envia `Content-Security-Policy` por padrão.
-  Publicar cabeçalhos restritivos (`default-src 'self'`, `script-src 'self'`,
-  `object-src 'none'`) quando o host permitir.
+- **CSP**: a política via `<meta>` cobre o documento, mas não cabeçalhos HTTP como
+  `frame-ancestors`/`sandbox`; publicar cabeçalhos restritivos quando o host permitir.
 - **Integridade do WASM**: manter `sql.js` atualizado e conferir o hash do
   `sql-wasm-browser.wasm` no build/CDN.
-- **Dependabot / auditoria contínua**: o CI já roda lint/build/verify/test; vale
-  adicionar checagem periódica de dependências.
+- **Dependabot / auditoria contínua**: o CI já roda lint/build/verify/test e
+  `npm audit --audit-level=high`; ainda vale um bot de atualização (Dependabot).
 - **Limite de execução de SQL**: considerar um timeout para queries patológicas e
   evitar travar a thread principal em desafios futuros.
