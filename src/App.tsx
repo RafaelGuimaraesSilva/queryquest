@@ -27,7 +27,7 @@ import { bossForChallenge } from './lib/bosses'
 import { CHALLENGES, detectKeywords, detectReactions } from './lib/challenges'
 import { evaluateClauses } from './lib/clauses'
 import { dailyChallenge } from './lib/daily'
-import { runQuery, type QueryResult } from './lib/db'
+import { preloadDb, runQuery, type QueryResult } from './lib/db'
 import { relicBonuses } from './lib/relics'
 import { exportProgress, importProgress } from './lib/savefile'
 import {
@@ -90,6 +90,7 @@ export default function App() {
   const [xpGain, setXpGain] = useState<{ amount: number; id: number } | null>(null)
   const [reaction, setReaction] = useState<MascotReaction | null>(null)
   const previousReactions = useRef<Set<string>>(new Set())
+  const preloadRequested = useRef(false)
 
   const [rush, setRush] = useState<RushState>(initialRush)
   const [rushElapsedMs, setRushElapsedMs] = useState(0)
@@ -136,6 +137,14 @@ export default function App() {
   function handleQueryChange(value: string) {
     setQuery(value)
     if (feedback) setFeedback(null)
+  }
+
+  // O foco no editor é o primeiro sinal de que o jogador vai conjurar:
+  // pré-carregar o wasm aqui esconde o ~1s de boot da primeira query.
+  function handleEditorFocus() {
+    if (preloadRequested.current) return
+    preloadRequested.current = true
+    void preloadDb()
   }
 
   useEffect(() => {
@@ -542,6 +551,7 @@ export default function App() {
                       value={query}
                       onChange={handleQueryChange}
                       shake={shake}
+                      onFocus={handleEditorFocus}
                     />
                   </Suspense>
                 </div>

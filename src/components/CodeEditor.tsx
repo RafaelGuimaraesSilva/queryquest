@@ -7,9 +7,10 @@ interface Props {
   value: string
   onChange: (value: string) => void
   shake: boolean
+  onFocus?: () => void
 }
 
-export function CodeEditor({ value, onChange, shake }: Props) {
+export function CodeEditor({ value, onChange, shake, onFocus }: Props) {
   const extensions = useMemo(
     () => [
       sql(),
@@ -45,6 +46,7 @@ export function CodeEditor({ value, onChange, shake }: Props) {
         theme={oneDark}
         extensions={extensions}
         onChange={onChange}
+        onFocus={onFocus}
         indentWithTab={false}
         basicSetup={{
           lineNumbers: true,
