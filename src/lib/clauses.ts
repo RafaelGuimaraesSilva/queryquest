@@ -13,6 +13,7 @@ export type ClauseType =
   | 'HAVING'
   | 'ORDER BY'
   | 'LIMIT'
+  | 'UNION'
 
 export interface ParsedClause {
   type: ClauseType
@@ -44,6 +45,7 @@ const CLAUSE_PATTERNS: Array<{ type: ClauseType; pattern: RegExp }> = [
   { type: 'HAVING', pattern: /^HAVING\b/i },
   { type: 'ORDER BY', pattern: /^ORDER\s+BY\b/i },
   { type: 'LIMIT', pattern: /^LIMIT\b/i },
+  { type: 'UNION', pattern: /^UNION\b/i },
 ]
 
 function stripComments(query: string): string {
@@ -97,8 +99,19 @@ function findClauseStarts(query: string): ClauseStart[] {
   return starts
 }
 
+/**
+ * Em queries com `WITH`, as CTEs vivem entre parênteses e o bloco principal é o
+ * primeiro `SELECT` de nível superior. Cortamos as CTEs para avaliar só o
+ * resultado final; se não houver como distinguir, devolvemos a query inteira.
+ */
+function stripLeadingCtes(query: string): string {
+  if (!/^\s*WITH\b/i.test(query)) return query
+  const main = findClauseStarts(query).find((start) => start.type === 'SELECT')
+  return main ? query.slice(main.index) : query
+}
+
 export function parseClauses(query: string): ParsedClause[] {
-  const cleaned = stripComments(query)
+  const cleaned = stripLeadingCtes(stripComments(query))
   const starts = findClauseStarts(cleaned)
   return starts.map((start, i) => {
     const end = starts[i + 1]?.index ?? cleaned.length
