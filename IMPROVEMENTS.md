@@ -65,7 +65,7 @@ nunca dar push.
   - Faça: exponha `preloadDb()` (chama `getDb()` e ignora erros) e dispare-a uma única vez quando o editor receber foco. Meça com um comentário no PR explicando o ganho esperado.
   - Aceite: lint/build/test verdes e nenhum erro no console quando não há suporte.
 
-- [ ] **CSP e auditoria de dependências no CI** · segurança
+- [x] **CSP e auditoria de dependências no CI** · segurança
   - Contexto: `index.html` não tem Content-Security-Policy; o CI roda lint, build, verify, test e bundle.
   - Faça: adicione uma meta CSP compatível com o app (precisa permitir WebAssembly, styles inline do CodeMirror, fontes locais e fetch do wasm do próprio domínio; sem unsafe-eval se possível, `wasm-unsafe-eval` é necessário). Teste rodando o app e o E2E; se quebrar, ajuste a política e documente. Adicione `npm audit --audit-level=high` como passo do CI.
   - Aceite: E2E verde com a CSP ativa e o passo de audit no `ci.yml`.
