@@ -45,6 +45,30 @@ describe('parseClauses', () => {
 
     expect(clauses.map((clause) => clause.type)).toEqual(['SELECT', 'FROM', 'WHERE'])
   })
+
+  it('avalia só o SELECT final em queries com CTE', () => {
+    const clauses = parseClauses(
+      'WITH ricos AS (SELECT * FROM adventurers WHERE level > 10) SELECT name FROM ricos;',
+    )
+
+    expect(clauses.map((clause) => clause.type)).toEqual(['SELECT', 'FROM'])
+    expect(clauses[0].body).toBe('name')
+  })
+
+  it('separa as duas partes de um UNION [ALL]', () => {
+    const clauses = parseClauses(
+      'SELECT name FROM adventurers UNION ALL SELECT name FROM bosses;',
+    )
+
+    expect(clauses.map((clause) => clause.type)).toEqual([
+      'SELECT',
+      'FROM',
+      'UNION',
+      'SELECT',
+      'FROM',
+    ])
+    expect(clauses[2].body).toBe('ALL')
+  })
 })
 
 describe('clauseMatches', () => {
@@ -111,5 +135,30 @@ describe('evaluateClauses', () => {
 
     expect(evaluation.hits).toBe(0)
     expect(evaluation.missing).toBe(4)
+  })
+
+  it('trata a query com CTE pelo SELECT final da solução', () => {
+    const cteSolution = 'SELECT name, level FROM ricos WHERE level >= 5 ORDER BY level DESC;'
+    const evaluation = evaluateClauses(
+      `WITH ricos AS (SELECT * FROM adventurers WHERE level > 0) ${cteSolution}`,
+      cteSolution,
+    )
+
+    expect(evaluation).toMatchObject({ hits: 4, wrongs: 0, missing: 0 })
+  })
+
+  it('avalia UNION como cláusula própria', () => {
+    const unionSolution =
+      'SELECT name FROM adventurers UNION SELECT name FROM bosses;'
+    const evaluation = evaluateClauses(unionSolution, unionSolution)
+
+    expect(evaluation.checks.map((check) => check.type)).toEqual([
+      'SELECT',
+      'FROM',
+      'UNION',
+      'SELECT',
+      'FROM',
+    ])
+    expect(evaluation).toMatchObject({ hits: 5, wrongs: 0, missing: 0 })
   })
 })
