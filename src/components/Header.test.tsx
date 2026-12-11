@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react'
+import axe from 'axe-core'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Header } from './Header'
 
@@ -38,5 +39,22 @@ describe('Header', () => {
     )
 
     expect(screen.getByText('+40 XP')).toBeTruthy()
+  })
+
+  it('não tem violações de acessibilidade óbvias', async () => {
+    const { container } = render(
+      <Header
+        level={2}
+        levelProgress={0.5}
+        xp={300}
+        xpGain={{ amount: 40, id: 1 }}
+        muted={false}
+        onToggleMute={() => {}}
+      />,
+    )
+    const results = await axe.run(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    })
+    expect(results.violations.map((violation) => violation.id)).toEqual([])
   })
 })

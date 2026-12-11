@@ -25,7 +25,7 @@ nunca dar push.
   - Use seletores por role/label, não por índice de botão.
   - Aceite: `npm run test:e2e` verde com pelo menos 7 cenários.
 
-- [ ] **Acessibilidade: axe em mais componentes e anúncios vivos** · a11y
+- [x] **Acessibilidade: axe em mais componentes e anúncios vivos** · a11y
   - Contexto: só `JourneySidebar` tem teste de axe. A arena atualiza HP e combo dinamicamente.
   - Faça: adicione testes de axe para `Header` e `BossArena` (desative só a regra color-contrast, como no teste existente). Na `BossArena`, adicione uma região `aria-live="polite"` que anuncia o resultado do último turno em uma frase ("Boss levou 35 de dano", "Você levou 20 de dano") e garanta que o combo tenha aria-label.
   - Aceite: testes verdes e nenhuma violação de axe.

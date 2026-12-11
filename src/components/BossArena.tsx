@@ -36,6 +36,17 @@ export function BossArena({
 }: Props) {
   const bossEvents = events.filter((event) => event.target === 'boss')
   const playerEvents = events.filter((event) => event.target === 'player')
+  const bossDamage = bossEvents.reduce((total, event) => total + event.amount, 0)
+  const playerDamage = playerEvents.reduce(
+    (total, event) => total + event.amount,
+    0,
+  )
+  const announcement = [
+    bossDamage > 0 ? `Boss levou ${bossDamage} de dano` : null,
+    playerDamage > 0 ? `Você levou ${playerDamage} de dano` : null,
+  ]
+    .filter(Boolean)
+    .join(', ')
   const mismatches = checks.filter((check) => check.status !== 'hit')
   const style = { '--boss-accent': boss.accent } as CSSProperties
 
@@ -44,6 +55,10 @@ export function BossArena({
       className="qq-frame relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4"
       style={style}
     >
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
+
       <div className="qq-plaque">
         ARENA · DESAFIO {boss.id}
       </div>
@@ -107,6 +122,7 @@ export function BossArena({
             {battle.combo > 1 && (
               <span
                 key={battle.combo}
+                aria-label={`Combo x${battle.combo}`}
                 className="qq-combo shrink-0 rounded-full border border-gold/50 bg-gold/10 px-2 py-0.5 font-display text-[10px] text-gold"
               >
                 COMBO x{battle.combo}
