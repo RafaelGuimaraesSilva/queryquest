@@ -12,14 +12,14 @@ nunca dar push.
 
 ## Fila
 
-- [ ] **Testes dos hooks useProgress e useBattle** · testes
+- [x] **Testes dos hooks useProgress e useBattle** · testes
   - Contexto: `src/hooks/useProgress.ts` e `src/hooks/useBattle.ts` não têm testes próprios. Já existe `@testing-library/react` com jsdom no projeto.
   - Faça: crie `src/hooks/useProgress.test.ts` e `src/hooks/useBattle.test.ts` usando `renderHook` e `act` do `@testing-library/react`.
   - useProgress: começa zerado, `complete` concede XP uma vez só, segundo `complete` do mesmo id não muda nada, `reset` zera, estado persiste no localStorage.
   - useBattle: `resolve` com cláusulas certas reduz HP do boss, `resolve` com erradas reduz HP do jogador, `hint` gasta HP e devolve false sem HP, `retry` restaura os dois lados, `resolve` retorna o status do turno.
   - Aceite: `npm test` verde com os novos arquivos.
 
-- [ ] **Mais cenários E2E** · testes
+- [x] **Mais cenários E2E** · testes
   - Contexto: `e2e/game.spec.ts` tem 3 cenários. Cada teste roda com localStorage limpo.
   - Faça: adicione cenários para (1) erro de sintaxe: digitar `SELEC name FROM adventurers;` e ver a mensagem de erro do SQLite; (2) dica: clicar em "pedir dica" e conferir que o HP do jogador caiu e a dica aparece; (3) avançar: resolver o desafio 1 e clicar em "PRÓXIMO DESAFIO" verificando que o desafio 2 aparece; (4) boss rush: clicar em "BOSS RUSH", ver o contador `0/18` e abortar.
   - Use seletores por role/label, não por índice de botão.
