@@ -6,7 +6,7 @@
 
 const MUTE_KEY = 'queryquest:muted:v1'
 
-export type SoundName = 'cast' | 'success' | 'error'
+export type SoundName = 'cast' | 'success' | 'error' | 'hit' | 'hurt'
 
 let muted: boolean | null = null
 let audioContext: AudioContext | null = null
@@ -145,6 +145,44 @@ function playError(context: AudioContext, now: number): void {
   })
 }
 
+function playHit(context: AudioContext, now: number): void {
+  scheduleTone(context, now, {
+    freq: 320,
+    endFreq: 90,
+    start: 0,
+    duration: 0.09,
+    type: 'square',
+    gain: 0.08,
+  })
+  scheduleTone(context, now, {
+    freq: 180,
+    endFreq: 70,
+    start: 0.01,
+    duration: 0.12,
+    type: 'triangle',
+    gain: 0.05,
+  })
+}
+
+function playHurt(context: AudioContext, now: number): void {
+  scheduleTone(context, now, {
+    freq: 196,
+    endFreq: 65,
+    start: 0,
+    duration: 0.34,
+    type: 'sawtooth',
+    gain: 0.06,
+  })
+  scheduleTone(context, now, {
+    freq: 110,
+    endFreq: 48,
+    start: 0.03,
+    duration: 0.38,
+    type: 'sine',
+    gain: 0.045,
+  })
+}
+
 /** Toca um som. Silencioso quando mutado ou sem suporte a áudio. */
 export function playSound(name: SoundName): void {
   if (isMuted()) return
@@ -157,6 +195,8 @@ export function playSound(name: SoundName): void {
     const now = context.currentTime
     if (name === 'cast') playCast(context, now)
     else if (name === 'success') playSuccess(context, now)
+    else if (name === 'hit') playHit(context, now)
+    else if (name === 'hurt') playHurt(context, now)
     else playError(context, now)
   } catch {
     /* áudio é opcional: nunca interrompe a jogabilidade */

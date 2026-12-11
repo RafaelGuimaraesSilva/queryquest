@@ -49,4 +49,17 @@ describe('sound', () => {
     setMuted(false)
     expect(() => playSound('success')).not.toThrow()
   })
+
+  it('aceita os sons de combate sem AudioContext', () => {
+    setMuted(false)
+    expect(() => playSound('hit')).not.toThrow()
+    expect(() => playSound('hurt')).not.toThrow()
+  })
+
+  it('fica em silêncio quando mutado', () => {
+    setMuted(true)
+    expect(() => playSound('hit')).not.toThrow()
+    expect(() => playSound('hurt')).not.toThrow()
+    setMuted(false)
+  })
 })

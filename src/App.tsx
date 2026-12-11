@@ -262,6 +262,14 @@ export default function App() {
       const status = battleApi.resolve(evaluation, verdict.ok, boss)
       if (rush.active && status === 'defeat') abortRush()
 
+      // Sfx de combate: impacto no boss e dano no jogador espelham os eventos do turno.
+      const bossTurnEvent = evaluation.hits > 0 || verdict.ok
+      const playerTurnEvent =
+        evaluation.wrongs > 0 ||
+        (!verdict.ok && evaluation.hits === 0 && evaluation.wrongs === 0)
+      if (bossTurnEvent) playSound('hit')
+      if (playerTurnEvent) playSound('hurt')
+
       if (verdict.ok) {
         const firstTime = complete(challenge.id, challenge.xp)
 
@@ -328,6 +336,7 @@ export default function App() {
     } catch (error) {
       setResult(null)
       playSound('error')
+      playSound('hurt')
       setAttempts((n) => n + 1)
       const status = battleApi.fail(boss)
       if (rush.active && status === 'defeat') abortRush()

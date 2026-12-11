@@ -12,7 +12,7 @@
 - **Editor com runas**: syntax highlight (CodeMirror) e runas de keywords que acendem conforme você digita.
 - **JOIN visual**: ao escrever um `JOIN`, as duas tabelas se unem na tela.
 - **Feedback animado**: erro faz o editor tremer, acerto solta confetti e XP flutuando.
-- **Som opcional**: efeitos sintetizados com Web Audio API (conjurar, acerto, erro) e mute persistido no navegador.
+- **Som opcional**: efeitos sintetizados com Web Audio API (conjurar, impacto, dano, acerto, erro) e mute persistido no navegador.
 - **Acessível**: respeita `prefers-reduced-motion`.
 
 ## 🗺️ A jornada
