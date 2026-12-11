@@ -1,6 +1,7 @@
-import { Check, ChevronRight, Gem, Lock, Map, RotateCcw, Star, Trophy } from 'lucide-react'
+import { Check, ChevronRight, Gem, Lock, Map, RotateCcw, Star, Sun, Trophy } from 'lucide-react'
 import { ACHIEVEMENTS } from '../lib/achievements'
 import { CATEGORIES, CHALLENGES } from '../lib/challenges'
+import { dailyChallenge, dailyChallengeIndex } from '../lib/daily'
 import { levelFromXp, type Progress } from '../lib/progress'
 import { RELICS, activeRelics } from '../lib/relics'
 
@@ -14,9 +15,27 @@ interface Props {
 export function JourneySidebar({ progress, index, onSelect, onReset }: Props) {
   const level = levelFromXp(progress.xp)
   const active = activeRelics(level)
+  const daily = dailyChallenge()
+  const dailyIndex = dailyChallengeIndex()
   return (
     <aside className="lg:sticky lg:top-16 lg:self-start">
-      <div className="rounded-2xl border border-line bg-panel/60 p-3">
+      <div className="rounded-2xl border border-gold/30 bg-gold/5 p-3">
+        <div className="qq-plaque mb-2">
+          <Sun className="size-3.5" aria-hidden /> DESAFIO DIÁRIO
+        </div>
+        <button
+          type="button"
+          onClick={() => onSelect(dailyIndex)}
+          className="w-full rounded-lg border border-gold/20 bg-panel/40 px-2 py-2 text-left transition-colors duration-150 hover:border-gold/50 hover:bg-panel-2/60"
+        >
+          <span className="block truncate text-xs text-ink">{daily.title}</span>
+          <span className="mt-0.5 block text-[9px] text-muted">
+            {'★'.repeat(daily.difficulty)} · {daily.xp} XP
+          </span>
+        </button>
+      </div>
+
+      <div className="mt-3 rounded-2xl border border-line bg-panel/60 p-3">
         <div className="qq-plaque mb-2 px-1">
           <Map className="size-3.5" aria-hidden /> MAPA DA JORNADA
         </div>
