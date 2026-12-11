@@ -1,18 +1,46 @@
-import { Check, ChevronRight, Gem, Lock, Map, RotateCcw, Star, Sun, Trophy } from 'lucide-react'
+import {
+  Check,
+  ChevronRight,
+  Download,
+  Gem,
+  Lock,
+  Map,
+  RotateCcw,
+  Star,
+  Sun,
+  Trophy,
+  Upload,
+} from 'lucide-react'
 import { ACHIEVEMENTS } from '../lib/achievements'
 import { CATEGORIES, CHALLENGES } from '../lib/challenges'
 import { dailyChallenge, dailyChallengeIndex } from '../lib/daily'
 import { levelFromXp, type Progress } from '../lib/progress'
 import { RELICS, activeRelics } from '../lib/relics'
 
+interface SaveMessage {
+  kind: 'success' | 'error'
+  text: string
+}
+
 interface Props {
   progress: Progress
   index: number
   onSelect: (index: number) => void
   onReset: () => void
+  onExport: () => void
+  onImport: (file: File) => void
+  saveMessage: SaveMessage | null
 }
 
-export function JourneySidebar({ progress, index, onSelect, onReset }: Props) {
+export function JourneySidebar({
+  progress,
+  index,
+  onSelect,
+  onReset,
+  onExport,
+  onImport,
+  saveMessage,
+}: Props) {
   const level = levelFromXp(progress.xp)
   const active = activeRelics(level)
   const daily = dailyChallenge()
@@ -131,6 +159,43 @@ export function JourneySidebar({ progress, index, onSelect, onReset }: Props) {
         >
           <RotateCcw className="size-3" aria-hidden />
         </button>
+      </div>
+
+      <div className="mt-3 rounded-2xl border border-line bg-panel/60 p-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onExport}
+            aria-label="Exportar progresso"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-2 py-1.5 font-display text-[10px] text-muted transition-colors duration-150 hover:border-neon/40 hover:text-ink"
+          >
+            <Download className="size-3.5" aria-hidden /> EXPORTAR
+          </button>
+          <label className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line px-2 py-1.5 font-display text-[10px] text-muted transition-colors duration-150 hover:border-neon/40 hover:text-ink">
+            <Upload className="size-3.5" aria-hidden /> IMPORTAR
+            <input
+              type="file"
+              accept=".json,application/json"
+              aria-label="Importar progresso"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0]
+                if (file) onImport(file)
+                event.currentTarget.value = ''
+              }}
+            />
+          </label>
+        </div>
+        {saveMessage && (
+          <p
+            role="status"
+            className={`mt-2 text-[10px] ${
+              saveMessage.kind === 'error' ? 'text-rose' : 'text-neon'
+            }`}
+          >
+            {saveMessage.text}
+          </p>
+        )}
       </div>
 
       <div className="mt-3 rounded-2xl border border-line bg-panel/60 p-3">

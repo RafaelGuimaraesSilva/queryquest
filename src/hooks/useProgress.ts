@@ -17,6 +17,7 @@ export interface UseProgress {
   isCompleted: (id: number) => boolean
   complete: (id: number, xp: number) => boolean
   reset: () => void
+  reload: () => void
 }
 
 export function useProgress(): UseProgress {
@@ -44,5 +45,6 @@ export function useProgress(): UseProgress {
     isCompleted,
     complete,
     reset: () => setProgress(resetProgress()),
+    reload: () => setProgress(loadProgress()),
   }
 }

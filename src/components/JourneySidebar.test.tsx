@@ -23,6 +23,9 @@ function renderSidebar(progress = emptyProgress, index = 0, onSelect = noop) {
       index={index}
       onSelect={onSelect}
       onReset={noop}
+      onExport={noop}
+      onImport={noop}
+      saveMessage={null}
     />,
   )
 }
@@ -62,6 +65,32 @@ describe('JourneySidebar', () => {
     expect(screen.getByText('Primeiro Feitiço')).toBeTruthy()
     expect(screen.getByText('Aprendiz')).toBeTruthy()
     expect(screen.getByText('Lenda da Guilda')).toBeTruthy()
+  })
+
+  it('dispara exportar e importar progresso', () => {
+    const onExport = vi.fn()
+    const onImport = vi.fn()
+    render(
+      <JourneySidebar
+        progress={emptyProgress}
+        index={0}
+        onSelect={noop}
+        onReset={noop}
+        onExport={onExport}
+        onImport={onImport}
+        saveMessage={{ kind: 'success', text: 'Progresso importado!' }}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar progresso' }))
+    expect(onExport).toHaveBeenCalledTimes(1)
+
+    const file = new File(['{}'], 'save.json', { type: 'application/json' })
+    fireEvent.change(screen.getByLabelText('Importar progresso'), {
+      target: { files: [file] },
+    })
+    expect(onImport).toHaveBeenCalledWith(file)
+    expect(screen.getByRole('status').textContent).toContain('Progresso importado!')
   })
 
   it('não tem violações de acessibilidade óbvias', async () => {

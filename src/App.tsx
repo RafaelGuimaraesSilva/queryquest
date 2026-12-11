@@ -28,6 +28,7 @@ import { CHALLENGES, detectKeywords, detectReactions } from './lib/challenges'
 import { evaluateClauses } from './lib/clauses'
 import { runQuery, type QueryResult } from './lib/db'
 import { relicBonuses } from './lib/relics'
+import { exportProgress, importProgress } from './lib/savefile'
 import {
   initialRush,
   isBetterRushRecord,
@@ -40,7 +41,12 @@ import {
   type RushState,
 } from './lib/rush'
 import { isMuted, playSound, setMuted as setSoundMuted } from './lib/sound'
-import { formatTime } from './lib/speedrun'
+import {
+  formatTime,
+  loadSpeedrunRecords,
+  saveSpeedrunRecords,
+  type SpeedrunRecords,
+} from './lib/speedrun'
 import { compareResults } from './lib/validate'
 import { useBattle } from './hooks/useBattle'
 import { useProgress } from './hooks/useProgress'
@@ -52,36 +58,15 @@ const CodeEditor = lazy(() =>
   })),
 )
 
-const SPEEDRUN_KEY = 'queryquest:speedrun:v1'
+type Records = SpeedrunRecords
 
-type Records = Record<number, number>
-
-function loadRecords(): Records {
-  try {
-    const raw = localStorage.getItem(SPEEDRUN_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as unknown
-      if (parsed && typeof parsed === 'object') {
-        const records: Records = {}
-        for (const [key, value] of Object.entries(parsed)) {
-          const id = Number(key)
-          if (Number.isFinite(id) && typeof value === 'number' && Number.isFinite(value)) {
-            records[id] = value
-          }
-        }
-        return records
-      }
-    }
-  } catch {
-    /* recordes corrompidos: recomeça */
-  }
-  return {}
-}
+type SaveMessage = { kind: 'success' | 'error'; text: string }
 
 export default function App() {
-  const { progress, level, levelProgress, complete, reset } = useProgress()
-  const [records, setRecords] = useState<Records>(loadRecords)
+  const { progress, level, levelProgress, complete, reset, reload } = useProgress()
+  const [records, setRecords] = useState<Records>(loadSpeedrunRecords)
   const [muted, setMutedState] = useState(isMuted)
+  const [saveMessage, setSaveMessage] = useState<SaveMessage | null>(null)
   const [index, setIndex] = useState(0)
   const challenge = CHALLENGES[index]
 
@@ -160,7 +145,7 @@ export default function App() {
   }, [rush])
 
   useEffect(() => {
-    localStorage.setItem(SPEEDRUN_KEY, JSON.stringify(records))
+    saveSpeedrunRecords(records)
   }, [records])
 
   useEffect(() => {
@@ -198,6 +183,48 @@ export default function App() {
     const next = !muted
     setSoundMuted(next)
     setMutedState(next)
+  }
+
+  function handleExport() {
+    try {
+      const save = exportProgress()
+      const blob = new Blob([JSON.stringify(save, null, 2)], {
+        type: 'application/json',
+      })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'queryquest-save.json'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+      setSaveMessage({ kind: 'success', text: 'Progresso exportado.' })
+    } catch {
+      setSaveMessage({
+        kind: 'error',
+        text: 'Não foi possível exportar o progresso.',
+      })
+    }
+  }
+
+  function handleImport(file: File) {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = importProgress(String(reader.result ?? ''))
+      if (!result.ok) {
+        setSaveMessage({ kind: 'error', text: result.error })
+        return
+      }
+      reload()
+      setRecords(loadSpeedrunRecords())
+      setRushRecord(loadRushRecord())
+      setSaveMessage({ kind: 'success', text: 'Progresso importado!' })
+    }
+    reader.onerror = () => {
+      setSaveMessage({ kind: 'error', text: 'Não foi possível ler o arquivo.' })
+    }
+    reader.readAsText(file)
   }
 
   function handleHint() {
@@ -388,6 +415,9 @@ export default function App() {
           index={index}
           onSelect={selectChallenge}
           onReset={handleReset}
+          onExport={handleExport}
+          onImport={handleImport}
+          saveMessage={saveMessage}
         />
 
         <section className="relative min-w-0">
