@@ -45,7 +45,7 @@ nunca dar push.
   - Faça: (1) `UNION [ALL]` passa a ser um tipo de cláusula próprio e separa as duas partes; (2) em queries com `WITH`, ignore as CTEs do bloco principal e avalie só o SELECT final; se não der para distinguir, trate a query inteira como antes (fallback). Adicione testes cobrindo `WITH ... SELECT ...`, `SELECT ... UNION SELECT ...` e o caso simples que já passava.
   - Aceite: `npm test` verde e os 18 desafios continuam validando.
 
-- [ ] **Exportar e importar progresso** · feature
+- [x] **Exportar e importar progresso** · feature
   - Contexto: progresso (XP, desafios), recordes de speedrun e do boss rush vivem no localStorage com chaves `queryquest:*`.
   - Faça: crie `src/lib/savefile.ts` com `exportProgress()` (objeto com progress, speedrun, rush e versão) e `importProgress(json)` (valida a forma, retorna ok/erro e grava no storage). Na sidebar, adicione dois botões pequenos: exportar (baixa um `.json`) e importar (input file), com feedback simples. Cubra com testes unitários.
   - Aceite: lint/build/test verdes; importar um arquivo inválido não zera o progresso.
