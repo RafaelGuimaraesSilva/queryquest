@@ -628,6 +628,20 @@ export default function App() {
                 </button>
               )}
 
+              {feedback?.kind === 'success' && (
+                <details className="rounded-xl border border-neon/30 bg-neon/5 p-3">
+                  <summary className="qq-plaque cursor-pointer list-none text-neon">
+                    COMO A SOLUÇÃO FUNCIONA
+                  </summary>
+                  <pre className="mt-2 overflow-x-auto rounded bg-bg/60 p-2 font-mono text-[10px] text-neon/80">
+                    {challenge.solution}
+                  </pre>
+                  <p className="mt-1 text-[10px] leading-relaxed text-muted">
+                    {challenge.hint}
+                  </p>
+                </details>
+              )}
+
               {feedback?.kind === 'success' && index < CHALLENGES.length - 1 && (
                 <button
                   type="button"
