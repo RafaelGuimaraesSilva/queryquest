@@ -61,6 +61,13 @@ const CodeEditor = lazy(() =>
 
 type Records = SpeedrunRecords
 
+interface Attempt {
+  id: number
+  query: string
+  ok: boolean
+  summary: string
+}
+
 type SaveMessage = { kind: 'success' | 'error'; text: string }
 
 export default function App() {
@@ -86,6 +93,7 @@ export default function App() {
   const [burst, setBurst] = useState(0)
   const [running, setRunning] = useState(false)
   const [attempts, setAttempts] = useState(0)
+  const [attemptsLog, setAttemptsLog] = useState<Attempt[]>([])
   const [showHint, setShowHint] = useState(false)
   const [xpGain, setXpGain] = useState<{ amount: number; id: number } | null>(null)
   const [reaction, setReaction] = useState<MascotReaction | null>(null)
@@ -177,6 +185,7 @@ export default function App() {
     setShowHint(false)
     battleApi.reset(bossForChallenge(CHALLENGES[nextIndex].id))
     setAttempts(0)
+    setAttemptsLog([])
     timerStart.current = null
     timingRef.current = false
     setTiming(false)
@@ -256,6 +265,20 @@ export default function App() {
     selectChallenge(0)
   }
 
+  function recordAttempt(summary: string, ok: boolean) {
+    setAttemptsLog((log) =>
+      [
+        {
+          id: Date.now(),
+          query: query.trim().replace(/\s+/g, ' ') || '(vazio)',
+          ok,
+          summary,
+        },
+        ...log,
+      ].slice(0, 5),
+    )
+  }
+
   function clearRushTimeout() {
     if (rushTimeout.current !== null) {
       window.clearTimeout(rushTimeout.current)
@@ -299,6 +322,12 @@ export default function App() {
       const evaluation = evaluateClauses(query, challenge.solution)
       const status = battleApi.resolve(evaluation, verdict.ok, boss)
       if (rush.active && status === 'defeat') abortRush()
+      recordAttempt(
+        verdict.ok
+          ? 'resolvido'
+          : `${evaluation.wrongs} erro(s) · ${evaluation.missing} faltando`,
+        verdict.ok,
+      )
 
       // Sfx de combate: impacto no boss e dano no jogador espelham os eventos do turno.
       const bossTurnEvent = evaluation.hits > 0 || verdict.ok
@@ -388,6 +417,7 @@ export default function App() {
       setAttempts((n) => n + 1)
       const status = battleApi.fail(boss)
       if (rush.active && status === 'defeat') abortRush()
+      recordAttempt('erro de sintaxe', false)
       setFeedback({
         kind: 'error',
         id: Date.now(),
@@ -587,6 +617,34 @@ export default function App() {
               </div>
 
               <Feedback feedback={feedback} />
+
+              {attemptsLog.length > 0 && (
+                <details className="rounded-xl border border-line bg-panel/60 p-3">
+                  <summary className="qq-plaque cursor-pointer list-none">
+                    TENTATIVAS ({attemptsLog.length})
+                  </summary>
+                  <ol className="mt-2 space-y-1">
+                    {attemptsLog.map((attempt) => (
+                      <li
+                        key={attempt.id}
+                        className="flex items-baseline gap-2 font-mono text-[10px]"
+                      >
+                        <span className={attempt.ok ? 'text-neon' : 'text-rose'}>
+                          {attempt.ok ? '✓' : '✗'}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-muted">
+                          {attempt.query}
+                        </span>
+                        <span
+                          className={`shrink-0 ${attempt.ok ? 'text-neon' : 'text-rose'}`}
+                        >
+                          {attempt.summary}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
 
               {attempts >= 3 && !progress.completed.includes(challenge.id) && (
                 <button
