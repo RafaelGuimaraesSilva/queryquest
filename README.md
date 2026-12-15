@@ -51,6 +51,14 @@ Ao conjurar, a query é quebrada em cláusulas (`SELECT`, `FROM`, `JOIN`, `WHERE
 
 O HP do boss não chega a zero por dano parcial: o golpe final exige a query certa. Dicas custam 15 HP.
 
+## 🎮 Modos extras
+
+- **Boss Rush**: enfrente todos os desafios em sequência contra o relógio, com recorde salvo no navegador.
+- **Desafio diário**: um desafio escolhido por dia (determinístico pela data), acessível direto pela sidebar.
+- **Relíquias**: bônus passivos desbloqueados com o nível (+HP máximo, +dano por cláusula).
+- **Conquistas**: metas que desbloqueiam conforme você avança.
+- **Histórico de tentativas**: as últimas 5 queries e o veredito de cada uma, na sessão.
+
 ## 🚀 Rodando
 
 ```bash
@@ -59,8 +67,11 @@ npm run dev
 ```
 
 ```bash
-npm run build     # build de produção
-npm run verify    # valida todos os desafios contra o banco
+npm run build        # build de produção
+npm run verify       # valida todos os desafios contra o banco
+npm test             # testes unitários e de componentes
+npm run test:e2e     # fluxo do jogo no navegador (Playwright)
+npm run check:bundle # falha se o entry passar de 550 KB
 ```
 
 ## 🛠️ Stack
@@ -76,33 +87,51 @@ npm run verify    # valida todos os desafios contra o banco
 
 ```
 src/
+  data/
+    challenges.json  # os 18 desafios da campanha
   lib/
-    db.ts          # banco do reino + execução de queries
-    challenges.ts  # desafios, dicas e soluções
-    clauses.ts     # parser/avaliação de cláusulas do Boss Battle
-    bosses.ts      # elenco de bosses e balanceamento
-    battle.ts      # regras puras da batalha (dano, combo, vitória)
-    sound.ts       # efeitos sonoros sintetizados (Web Audio API)
-    validate.ts    # comparação do resultado do jogador com o esperado
+    db.ts            # banco do reino + execução de queries
+    challenges.ts    # tipos do catálogo (lê o JSON)
+    clauses.ts       # parser/avaliação de cláusulas do Boss Battle
+    bosses.ts        # elenco de bosses e balanceamento
+    battle.ts        # regras puras da batalha (dano, combo, vitória)
+    relics.ts        # relíquias e bônus por nível
+    rush.ts          # boss rush e recordes
+    daily.ts         # desafio do dia
+    achievements.ts  # conquistas
+    progress.ts      # XP, nível e save no localStorage
+    savefile.ts      # exportar/importar progresso
+    sound.ts         # efeitos sonoros sintetizados (Web Audio API)
+    validate.ts      # comparação do resultado do jogador com o esperado
+  hooks/
+    useProgress.ts   # estado e persistência do progresso
+    useBattle.ts     # estado e regras da arena
   components/
-    CodeEditor.tsx # editor SQL
-    SpellBar.tsx   # runas de keywords
-    JoinScene.tsx  # animação visual de JOIN
-    BossArena.tsx  # arena do combate (HP, combo, dano)
-    BossSprite.tsx # sprite SVG do boss
-    HpBar.tsx      # barra de HP animada
-    Mascot.tsx     # Mago Query, o mascote
-    SchemaPanel.tsx# grimório de tabelas
-    ResultTable.tsx# resultado animado
-    Confetti.tsx   # comemoração
-    Feedback.tsx   # sucesso/erro
+    Header.tsx       # topo (nível, XP, som)
+    JourneySidebar.tsx # mapa, diário, conquistas e relíquias
+    CodeEditor.tsx   # editor SQL com tema CRT
+    SpellBar.tsx     # runas de keywords
+    JoinScene.tsx    # animação visual de JOIN
+    BossArena.tsx    # arena do combate (HP, combo, dano)
+    BossSprite.tsx   # sprite SVG do boss
+    HpBar.tsx        # barra de HP segmentada
+    Mascot.tsx       # Mago Query, o mascote
+    SchemaPanel.tsx  # grimório de tabelas
+    ResultTable.tsx  # resultado animado
+    Confetti.tsx     # comemoração
+    Feedback.tsx     # sucesso/erro
+    Onboarding.tsx   # boas-vindas
+  App.tsx            # orquestra a jornada
+e2e/
+  game.spec.ts       # fluxo do jogo no navegador
 scripts/
-  verify.ts        # sanidade: todas as soluções rodam e batem
+  verify.ts          # sanidade: todas as soluções rodam e batem
+  check-bundle.mjs   # teto de tamanho do entry
 ```
 
 ## ➕ Adicionando um desafio
 
-Adicione um objeto em `CHALLENGES` (`src/lib/challenges.ts`) com `title`, `mission`, `starter`, `solution`, `hint` e `xp`. Rode `npm run verify` para garantir que a solução roda no banco.
+Adicione um objeto em `src/data/challenges.json` com `title`, `mission`, `starter`, `solution`, `hint`, `xp`, `difficulty` e `category`. Rode `npm run verify` para garantir que a solução roda no banco. Veja o [CONTRIBUTING.md](CONTRIBUTING.md) para os detalhes.
 
 ---
 

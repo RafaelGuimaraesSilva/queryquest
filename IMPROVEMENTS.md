@@ -55,7 +55,7 @@ nunca dar push.
   - Faça: adicione `grantXp(progress, xp)` e um bônus fixo (ex.: 50 XP) concedido uma vez por dia quando o jogador domina o desafio diário. Guarde `dailyBonus` (data + aplicado) no Progress com migração compatível do formato antigo. No App, ao vencer, se o desafio é o diário e o bônus do dia ainda não foi dado, conceda-o e mostre no feedback "Bônus diário: +50 XP". Cubra com testes.
   - Aceite: testes verdes e progresso antigo do localStorage continua carregando.
 
-- [!] **Histórico de tentativas por sessão** · feature
+- [x] **Histórico de tentativas por sessão** · feature
   - Contexto: o App guarda `lastChecks` e o feedback do último turno; ao trocar de desafio tudo é resetado.
   - Faça: guarde as últimas 5 tentativas (query digitada + resumo do veredito: acertou ou quantas cláusulas errou) por desafio em memória. Na arena ou abaixo do editor, mostre um painel colapsável "Tentativas" com a lista, destacando a última. Sem persistir em localStorage.
   - Aceite: lint/build/test verdes e o painel não aparece antes da primeira tentativa.
@@ -70,7 +70,7 @@ nunca dar push.
   - Faça: adicione uma meta CSP compatível com o app (precisa permitir WebAssembly, styles inline do CodeMirror, fontes locais e fetch do wasm do próprio domínio; sem unsafe-eval se possível, `wasm-unsafe-eval` é necessário). Teste rodando o app e o E2E; se quebrar, ajuste a política e documente. Adicione `npm audit --audit-level=high` como passo do CI.
   - Aceite: E2E verde com a CSP ativa e o passo de audit no `ci.yml`.
 
-- [!] **Documentação: CONTRIBUTING e README atualizado** · docs
+- [x] **Documentação: CONTRIBUTING e README atualizado** · docs
   - Contexto: o README já cobre o jogo, mas não menciona relíquias, boss rush, desafio diário, conquistas, ou o loop noturno.
   - Faça: crie `CONTRIBUTING.md` (setup, scripts, onde ficam os desafios em JSON, padrão de commits, como rodar testes e E2E, regra de não dar push sem revisão) e atualize o README com as features novas e a estrutura de arquivos atual.
   - Aceite: links do README existem e o tom segue o atual (pt-BR).
