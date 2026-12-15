@@ -429,6 +429,24 @@ body {
   text-shadow: 0 0 8px rgba(251, 113, 133, 0.6);
 }
 .qq-combo { animation: qq-combo-pop 0.3s var(--ease-out); }
+
+/* golpe do jogador: risco de fósforo sobre o boss */
+@keyframes qq-slash {
+  0% { opacity: 0; transform: translate(-50%, 0) rotate(-14deg) scaleX(0.2); }
+  25% { opacity: 1; transform: translate(-50%, 0) rotate(-14deg) scaleX(1); }
+  100% { opacity: 0; transform: translate(-50%, 0) rotate(-14deg) scaleX(1.15); }
+}
+.qq-slash {
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  width: 72%;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--color-gold), #fff, var(--color-gold), transparent);
+  box-shadow: 0 0 10px rgba(255, 176, 0, 0.8);
+  animation: qq-slash 0.4s var(--ease-out) both;
+}
 .qq-hp-fill {
   transform-origin: left center;
   transition: transform 0.4s var(--ease-out);

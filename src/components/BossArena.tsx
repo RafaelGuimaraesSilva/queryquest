@@ -87,6 +87,14 @@ export function BossArena({
           ))}
           {bossEvents.map((event, i) => (
             <span
+              key={`slash-${event.id}`}
+              className="qq-slash"
+              style={{ animationDelay: `${i * 160}ms` }}
+              aria-hidden
+            />
+          ))}
+          {bossEvents.map((event, i) => (
+            <span
               key={event.id}
               className="qq-damage qq-damage--boss"
               style={{ animationDelay: `${i * 160}ms` }}
