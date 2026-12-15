@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { BossArena } from './components/BossArena'
+import { AttemptLog, type Attempt } from './components/AttemptLog'
 import { Confetti } from './components/Confetti'
 import { Feedback, type FeedbackState } from './components/Feedback'
 import { Header } from './components/Header'
@@ -60,13 +61,6 @@ const CodeEditor = lazy(() =>
 )
 
 type Records = SpeedrunRecords
-
-interface Attempt {
-  id: number
-  query: string
-  ok: boolean
-  summary: string
-}
 
 type SaveMessage = { kind: 'success' | 'error'; text: string }
 
@@ -618,33 +612,7 @@ export default function App() {
 
               <Feedback feedback={feedback} />
 
-              {attemptsLog.length > 0 && (
-                <details className="rounded-xl border border-line bg-panel/60 p-3">
-                  <summary className="qq-plaque cursor-pointer list-none">
-                    TENTATIVAS ({attemptsLog.length})
-                  </summary>
-                  <ol className="mt-2 space-y-1">
-                    {attemptsLog.map((attempt) => (
-                      <li
-                        key={attempt.id}
-                        className="flex items-baseline gap-2 font-mono text-[10px]"
-                      >
-                        <span className={attempt.ok ? 'text-neon' : 'text-rose'}>
-                          {attempt.ok ? '✓' : '✗'}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate text-muted">
-                          {attempt.query}
-                        </span>
-                        <span
-                          className={`shrink-0 ${attempt.ok ? 'text-neon' : 'text-rose'}`}
-                        >
-                          {attempt.summary}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              )}
+              <AttemptLog attempts={attemptsLog} />
 
               {attempts >= 3 && !progress.completed.includes(challenge.id) && (
                 <button
