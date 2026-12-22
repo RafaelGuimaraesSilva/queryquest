@@ -1,16 +1,15 @@
 import {
-  Check,
   ChevronRight,
   Eye,
   Lightbulb,
   Play,
   RotateCcw,
-  Star,
   Terminal,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { BossArena } from './components/BossArena'
 import { AttemptLog, type Attempt } from './components/AttemptLog'
+import { ChallengeCard } from './components/ChallengeCard'
 import { Confetti } from './components/Confetti'
 import { Feedback, type FeedbackState } from './components/Feedback'
 import { Header } from './components/Header'
@@ -21,7 +20,6 @@ import { MascotPanel, type MascotMood, type MascotReaction, type ReactionType } 
 import { ResultTable } from './components/ResultTable'
 import { RushBanner } from './components/RushBanner'
 import { SchemaPanel } from './components/SchemaPanel'
-import { SpeedrunTimer } from './components/SpeedrunTimer'
 import { SpellBar } from './components/SpellBar'
 import { HINT_COST } from './lib/battle'
 import { bossForChallenge } from './lib/bosses'
@@ -470,45 +468,14 @@ export default function App() {
 
           <Onboarding />
 
-          <article className="qq-frame relative overflow-hidden rounded-2xl border border-line bg-panel/70 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-gold/40 bg-gold/10 px-2 py-0.5 font-display text-[10px] text-gold">
-                DESAFIO {challenge.id}
-              </span>
-              <span
-                className="flex items-center gap-0.5 text-gold"
-                role="img"
-                aria-label={`Dificuldade ${challenge.difficulty} de 3`}
-              >
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`size-3 ${
-                      i < challenge.difficulty ? 'fill-gold' : 'opacity-25'
-                    }`}
-                    aria-hidden
-                  />
-                ))}
-              </span>
-              {progress.completed.includes(challenge.id) && (
-                <span className="flex items-center gap-1 rounded-md border border-neon/40 bg-neon/10 px-2 py-0.5 font-display text-[10px] text-neon">
-                  <Check className="size-3" aria-hidden /> DOMINADO
-                </span>
-              )}
-              <SpeedrunTimer
-                elapsedMs={elapsed}
-                running={timing}
-                recordMs={records[challenge.id] ?? null}
-                recordId={recordPulse}
-              />
-            </div>
-            <h1 className="qq-title mt-2 text-2xl text-ink sm:text-3xl">
-              {challenge.title}
-            </h1>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-              {challenge.mission}
-            </p>
-          </article>
+          <ChallengeCard
+            challenge={challenge}
+            completed={progress.completed.includes(challenge.id)}
+            elapsedMs={elapsed}
+            running={timing}
+            recordMs={records[challenge.id] ?? null}
+            recordId={recordPulse}
+          />
 
           <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_290px]">
             <div className="min-w-0 space-y-3">
